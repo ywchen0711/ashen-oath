@@ -2,6 +2,7 @@
 // mountains fading into haze, trees built from lit and shaded leaf clusters, timber-framed houses and stone keeps,
 // rooms with perspective floors, light falling through windows, and a colour grade over it all. 960×540, painted
 // once from a fixed seed and kept.
+import { aiBackdrop } from './aiart.js';
 import { watercolor, brushify } from './paint.js';
 const CACHE = {};
 const W = 960, H = 540;
@@ -491,6 +492,8 @@ const SCENES = {
   },
 };
 export function backdrop(id) {
+  // the painted backdrop when there is one (aiart.js)
+  const ai = aiBackdrop(id); if (ai) return ai;
   if (CACHE[id]) return CACHE[id];
   const c = document.createElement('canvas'); c.width = W; c.height = H; g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
   let seed = 7; for (const ch of String(id)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0; R = rng(seed);

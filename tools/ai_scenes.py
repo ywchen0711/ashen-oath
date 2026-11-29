@@ -1,0 +1,119 @@
+"""Paints the backdrops (story scenes and battle arenas) and the battle figures with the same local Animagine XL
+pipeline as tools/ai_paint.py.
+
+    C:/sdenv/Scripts/python tools/ai_scenes.py bg [ids|all]      -> art/bg/<id>.png (1344 x 768), assets/ai/bg/<id>.webp (960 x 540)
+    C:/sdenv/Scripts/python tools/ai_scenes.py fight [ids|all]   -> art/fight/<id>.png, assets/ai/fight/<id>.webp
+        a figure seen from the side in a fighting stance, full body (not chibi), cut from its flat background and stored
+        facing right, its feet at the bottom of the picture; riders are painted wide
+
+Work already on disk is skipped.
+"""
+import json, os, sys, time
+sys.path.insert(0, 'C:/LongmenTactics/tools')
+import ai_art, ai_chibi
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ai_paint import who
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ART = os.path.join(ROOT, 'art')
+OUT = os.path.join(ROOT, 'assets', 'ai')
+# the scenes of js/bgs.js, as painting prompts (subject first)
+BG = {
+    'forest': 'deep forest, tall old trees, sunbeams through leaves, mossy path',
+    'hills': 'rolling green hills, open grassland, blue sky, white clouds, distant mountains',
+    'inn': 'medieval tavern interior, wooden tables, fireplace, warm candlelight, barrels',
+    'village': 'medieval village, thatched cottages, flower gardens, dirt road, peaceful afternoon',
+    'abbey': 'old stone abbey, cloister garden, gothic arches, quiet morning light',
+    'town': 'medieval town street, stone houses, market stalls, cobblestone road',
+    'fort': 'stone fortress walls, battlements, castle gate, banners, cloudy sky',
+    'river': 'wide river, grassy riverbank, reeds, willow trees, soft light',
+    'bridge': 'old stone bridge over a river, arches, mist, morning',
+    'border': 'border outpost, wooden palisade, watchtower, mountain road, cold wind',
+    'harbor': 'medieval harbor, sailing ships, wooden docks, seagulls, bright sea',
+    'cliff': 'high sea cliff, grass on top, ocean below, dramatic sky',
+    'mansion': 'luxurious mansion hall, chandelier, red carpet, marble pillars',
+    'bamboo': 'bamboo forest, tall green bamboo, misty path, eastern style',
+    'council': 'council chamber, long table, tall windows, tapestries, stone hall',
+    'marsh': 'misty marsh, dead trees, murky water, fog, gloomy',
+    'prison': 'dark dungeon prison, stone cells, iron bars, torchlight',
+    'sea': 'open sea, waves, ship deck view, blue sky, horizon',
+    'snow': 'snowy plain, snow-covered pine trees, falling snow, grey sky',
+    'camp': 'army camp at dusk, tents, campfire, banners, mountains',
+    'pass': 'rocky mountain pass, narrow road, cliffs, dust, dry land',
+    'tomb': 'ancient tomb interior, stone sarcophagus, carvings, dim torchlight',
+    'home': 'humble cottage interior, wooden furniture, hearth, small window',
+    'barricade': 'city street barricade, overturned carts, crates, smoke, night',
+    'theater': 'old theater stage, red curtains, footlights, empty seats',
+    'court': 'royal courtroom, judge bench, high windows, stone columns',
+    'palace': 'royal palace throne room, golden throne, red carpet, tall pillars',
+    'cathedral': 'grand cathedral interior, stained glass windows, rays of light, nave',
+    'ember': 'burning city at night, embers in the air, fire, smoke, ruins',
+    'dawn': 'dawn over a hill, golden sunrise, clouds, wide sky, field of grass',
+    'tent': 'commander tent interior, map table, candles, banners, canvas walls',
+    'shape': 'night sky, stars, dark hills',
+}
+BG_NEG = 'humans, people, 1girl, 1boy, character, text, watermark, signature, lowres, worst quality, low quality, blurry, frame'
+
+
+def paint_bgs(ids):
+    os.makedirs(os.path.join(ART, 'bg'), exist_ok=True); os.makedirs(os.path.join(OUT, 'bg'), exist_ok=True)
+    todo = [k for k in ids if not os.path.exists(os.path.join(ART, 'bg', f'{k}.png'))]
+    P, t0 = None, time.time()
+    for i, k in enumerate(todo):
+        P = P or ai_art.pipe(False)
+        import torch
+        g = torch.Generator('cuda').manual_seed(11)
+        img = P(prompt=f'no humans, scenery, {BG[k]}, medieval fantasy, painterly, detailed background, masterpiece, high score', negative_prompt=BG_NEG,
+                width=1344, height=768, num_inference_steps=28, guidance_scale=5.5, generator=g).images[0]
+        img.save(os.path.join(ART, 'bg', f'{k}.png'))
+        print(f'bg {i + 1}/{len(todo)} {k} {time.time() - t0:.0f}s', flush=True)
+    for k in ids:
+        src = os.path.join(ART, 'bg', f'{k}.png')
+        if os.path.exists(src):
+            Image.open(src).convert('RGB').resize((960, 540), Image.LANCZOS).save(os.path.join(OUT, 'bg', f'{k}.webp'), quality=82, method=6)
+
+
+def paint_fights(cast):
+    os.makedirs(os.path.join(ART, 'fight'), exist_ok=True); os.makedirs(os.path.join(OUT, 'fight'), exist_ok=True)
+    todo = [k for k in cast if not os.path.exists(os.path.join(ART, 'fight', f'{k}.png'))]
+    P, t0 = None, time.time()
+    for i, k in enumerate(todo):
+        P = P or ai_art.pipe(False)
+        c = cast[k]; w, _, neg = who(c, True)
+        ride = 'riding' in c['ctags']
+        bg = 'pink' if any(x in c['ctags'] for x in ('green', 'olive', 'teal')) else 'green'
+        pr = f'full body, from side, profile, fighting stance, facing left, {bg} background, simple background, {w}, solo, masterpiece, high score'
+        img = ai_art.paint(P, pr, 1216 if ride else 832, 832 if ride else 1216, 11, False, 'chibi, shadow, ' + neg)
+        img.save(os.path.join(ART, 'fight', f'{k}.png'))
+        print(f'fight {i + 1}/{len(todo)} {k} {time.time() - t0:.0f}s', flush=True)
+    for k in cast:
+        cut_fight(k, 'riding' in cast[k]['ctags'])
+
+
+def cut_fight(k, ride):
+    src = os.path.join(ART, 'fight', f'{k}.png')
+    if not os.path.exists(src):
+        return
+    # the sprite cut of ai_chibi, at battle size
+    ai_chibi.H, ai_chibi.MAXW = (300, 420) if ride else (250, 220)
+    im = ai_chibi.cut(Image.open(src))
+    if im is None:
+        print('cut failed', k); return
+    im.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, 'fight', f'{k}.webp'), quality=86, method=6)
+
+
+def main():
+    what = sys.argv[1]
+    sel = sys.argv[2] if len(sys.argv) > 2 else 'all'
+    if what == 'bg':
+        paint_bgs(list(BG) if sel == 'all' else sel.split(','))
+    elif what == 'fight':
+        cast = json.load(open(os.path.join(ART, 'cast.json'), encoding='utf-8'))
+        if sel != 'all':
+            cast = {k: v for k, v in cast.items() if k in sel.split(',')}
+        paint_fights(cast)
+
+
+if __name__ == '__main__':
+    main()

@@ -7,7 +7,7 @@
 
 People listed in tools/ai_bad.txt (a painting that failed, waiting for a redraw) are left out: they keep the drawn art.
 """
-import json, os
+import json, os, time
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,9 +45,16 @@ def main():
             sheet.alpha_composite(im, (x + j * CW + (CW - im.width) // 2, y + CH - 1 - im.height))
         idx.setdefault(k, {})['c'] = [x, y]
     sheet.save(os.path.join(OUT, 'chibi.png'), optimize=True)
+    # the backdrops and battle figures (tools/ai_scenes.py) are single pictures, fetched as the game starts
+    listing = lambda d: sorted(f[:-5] for f in os.listdir(os.path.join(OUT, d)) if f.endswith('.webp')) if os.path.isdir(os.path.join(OUT, d)) else []
+    bgs, fights = listing('bg'), [k for k in listing('fight') if k not in bad]
     with open(os.path.join(ROOT, 'js', 'ai_art.js'), 'w', encoding='utf-8') as f:
         f.write('// Made by tools/ai_pack.py from the AI-painted art: cells in assets/ai/. Do not edit by hand.\n')
         f.write(f'export const AI = {json.dumps(idx, separators=(",", ":"))};\n')
+        # a new number each pack, so browsers fetch the new atlases instead of the cached ones
+        f.write(f'export const AI_V = {int(time.time())};\n')
+        f.write(f'export const AI_BG = {json.dumps(bgs)};\nexport const AI_FIGHT = {json.dumps(fights)};\n')
+    print(len(bgs), 'backdrops,', len(fights), 'battle figures')
     print(len(por), 'portraits,', len(cells) - len(por), 'expressions,', len(chi), 'map sprites')
 
 

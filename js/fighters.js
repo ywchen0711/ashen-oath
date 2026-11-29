@@ -7,6 +7,7 @@
 // sit on horses, pegasi, wyverns and wolves. A fighter's look comes from its class, its side's colours, and for
 // named people their own hair, eyes, skin and clothes. Returns a 520×520 canvas: 260 units at double resolution,
 // the ground at y = 230.
+import { aiFighter } from './aiart.js';
 import { ITEMS } from './data/items.js';
 import { CLASSES } from './data/classes.js';
 import { CAST } from './data/cast.js';
@@ -40,6 +41,8 @@ const EYES = ['#4a6a9a', '#5a4a3a', '#3a7a5a', '#6a4a2a', '#5a5a7a'];
 const HOLY = { cleric: 1, saint: 1, bishop: 1, archbishop: 1 };
 
 export function fighter(u, pose) {
+  // the painted figure when there is one (aiart.js)
+  const ai = aiFighter(u, pose); if (ai) return ai;
   const k = CLASSES[u.cls], look = k.look, wid = u._wid || (u.items && u.items[0] && u.items[0].id) || '', key = [u.id || u.uid, u.cls, u.side, wid, pose].join('|');
   if (CACHE.has(key)) return CACHE.get(key);
   const c = document.createElement('canvas'); c.width = c.height = 520; const g = c.getContext('2d'); g.scale(2, 2); g.translate(130, 230); g.lineJoin = 'round'; g.lineCap = 'round';
