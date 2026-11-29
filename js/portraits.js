@@ -4,6 +4,7 @@
 // eyes, outfit, extras) and an expression: 平 normal, 笑 smile, 喜 grin, 怒 anger, 悲 sorrow, 驚 surprise, 痛 pain,
 // 冷 cold, 羞 shy, 決 resolve, 閉 eyes closed, 哭 tears. Portraits face right; pass flip to face left.
 import { watercolor, brushify } from './paint.js';
+import { aiPortrait } from './aiart.js';
 const area = (g) => g.canvas.width * g.canvas.height / (192 * 192);
 const CACHE = new Map();
 const LASH = '#3a1e36';
@@ -49,7 +50,10 @@ const EYES = {
 let FLIP = false;
 
 export function portrait(p, expr = 'n', size = 192, flip = false) {
-  const ex = exprOf(expr), key = JSON.stringify(p) + ex + size + flip; if (CACHE.has(key)) return CACHE.get(key);
+  const ex = exprOf(expr);
+  // the painted portrait when there is one (aiart.js), else the drawn one
+  const ai = aiPortrait(p, ex, size, flip); if (ai) return ai;
+  const key = JSON.stringify(p) + ex + size + flip; if (CACHE.has(key)) return CACHE.get(key);
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
   g.scale(size / 192, size / 192); if (flip) { g.translate(192, 0); g.scale(-1, 1); } FLIP = flip; g.translate(96, 110); g.scale(1.16, 1.16); g.translate(-96, -110);
   g.lineJoin = 'round'; g.lineCap = 'round';

@@ -15,12 +15,13 @@ import { recruit, equipped, weapons, staves, rangeOf, canUse, canPromote, promot
 import { portrait } from './portraits.js';
 import { journal } from './journal.js';
 import { sound } from './sound.js';
+import { aiArt } from './aiart.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'ashenoath.v1', GAME = 'ashenoath';
 const ui = new UI(), fx = new BattleFX(), view = new MapView($('map'));
 let S = null, B = null, cloud = null, opt = loadOpt();
-function loadOpt() { try { return { anim: true, speed: 1, ...JSON.parse(localStorage.getItem('ashenoath.opt') || '{}') }; } catch (e) { return { anim: true, speed: 1 }; } }
+function loadOpt() { try { return { anim: true, speed: 1, art: 'ai', ...JSON.parse(localStorage.getItem('ashenoath.opt') || '{}') }; } catch (e) { return { anim: true, speed: 1 }; } }
 const saveOpt = () => { try { localStorage.setItem('ashenoath.opt', JSON.stringify(opt)); } catch (e) { /* */ } };
 // ---------------------------------------------------------------- saves
 const fresh = (mode) => ({ v: 1, mode, ch: 0, army: [], convoy: [], gold: 0, supports: {}, supportPts: {}, seenSup: {}, flags: {}, dead: [], time: 0, seed: Math.floor(Math.random() * 1e9), slot: 0 });
@@ -54,7 +55,7 @@ async function slotMenu(head, loadOnly) {
   return ui.menu(items, innerWidth / 2 - 180, innerHeight / 2 - 120, head);
 }
 async function loadMenu() { const n = await slotMenu('讀取', true); if (n == null) return title(); const data = readSlots()[n]; if (!data) return title(); load(data); if (n === 'suspend') return resumeSuspend(data); await play(); }
-async function options() { const r = await ui.menu([{ id: 'anim', label: `戰鬥動畫：${opt.anim ? '開' : '關'}` }, { id: 'speed', label: `敵方速度：${['', '一般', '快', '最快'][opt.speed]}` }, { id: 'snd', label: `聲音：${sound.on ? '開' : '關'}` }, { id: 'back', label: '返回' }], innerWidth / 2 - 150, innerHeight / 2 - 100, '設定'); if (r === 'anim') opt.anim = !opt.anim; if (r === 'speed') opt.speed = opt.speed % 3 + 1; if (r === 'snd') sound.on = !sound.on; saveOpt(); if (r && r !== 'back') return options(); }
+async function options() { const r = await ui.menu([{ id: 'anim', label: `戰鬥動畫：${opt.anim ? '開' : '關'}` }, { id: 'speed', label: `敵方速度：${['', '一般', '快', '最快'][opt.speed]}` }, { id: 'snd', label: `聲音：${sound.on ? '開' : '關'}` }, { id: 'art', label: `畫風：${opt.art === 'drawn' ? '原版手繪' : 'AI 繪製'}` }, { id: 'back', label: '返回' }], innerWidth / 2 - 150, innerHeight / 2 - 100, '設定'); if (r === 'anim') opt.anim = !opt.anim; if (r === 'speed') opt.speed = opt.speed % 3 + 1; if (r === 'snd') sound.on = !sound.on; if (r === 'art') { opt.art = opt.art === 'drawn' ? 'ai' : 'drawn'; aiArt.on = opt.art !== 'drawn'; } saveOpt(); if (r && r !== 'back') return options(); }
 // ---------------------------------------------------------------- the chapters
 async function play() {
   ui.flags = S.flags;
@@ -331,4 +332,6 @@ async function ending() {
 setInterval(() => { if (S) S.time += 1; }, 1000);
 (async () => { try { cloud = await import('/save.js'); await cloud.pull(GAME, KEY); } catch (e) { cloud = null; } })();
 window.AO = { get S() { return S; }, get B() { return B; }, CHAPTERS, ui, view, fx, save, load, play, joinArmy, chapter };
-title();
+// the painted art first (portraits are drawn at once when asked for), then the title
+aiArt.on = opt.art !== 'drawn';
+aiArt.load().then(title);

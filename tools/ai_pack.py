@@ -1,0 +1,55 @@
+"""Packs the cut AI paintings (art/cut, from tools/ai_paint.py) into the game: two atlases and their index.
+
+    C:/sdenv/Scripts/python tools/ai_pack.py
+        assets/ai/portraits.webp   256 x 256 busts, 12 to a row (and the expressions, tools/ai_faces.py)
+        assets/ai/chibi.png        the map sprites, 80 x 90 cells of front, side, back, 6 people to a row
+        js/ai_art.js               { id: { p: [x, y], e: { smile: [x, y], ... }, c: [x, y] } }
+
+People listed in tools/ai_bad.txt (a painting that failed, waiting for a redraw) are left out: they keep the drawn art.
+"""
+import json, os
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CUT = os.path.join(ROOT, 'art', 'cut')
+OUT = os.path.join(ROOT, 'assets', 'ai')
+P, PCOLS, CW, CH, SCOLS = 256, 12, 80, 90, 6
+EXPR = ('smile', 'angry', 'sad', 'surprise')
+
+
+def main():
+    bad_file = os.path.join(ROOT, 'tools', 'ai_bad.txt')
+    bad = set(open(bad_file, encoding='utf-8').read().split()) if os.path.exists(bad_file) else set()
+    files = set(os.listdir(CUT))
+    por = sorted(f[:-len('_portrait.webp')] for f in files if f.endswith('_portrait.webp') and f[:-len('_portrait.webp')] not in bad)
+    cells = [(k, None) for k in por] + [(k, e) for k in por for e in EXPR if f'{k}_{e}.webp' in files]
+    idx = {}
+    sheet = Image.new('RGBA', (P * PCOLS, P * ((len(cells) + PCOLS - 1) // PCOLS)))
+    for i, (k, e) in enumerate(cells):
+        x, y = (i % PCOLS) * P, (i // PCOLS) * P
+        src = f'{k}_portrait.webp' if e is None else f'{k}_{e}.webp'
+        sheet.alpha_composite(Image.open(os.path.join(CUT, src)).convert('RGBA').resize((P, P), Image.LANCZOS), (x, y))
+        if e is None:
+            idx.setdefault(k, {})['p'] = [x, y]
+        else:
+            idx.setdefault(k, {}).setdefault('e', {})[e] = [x, y]
+    os.makedirs(OUT, exist_ok=True)
+    sheet.save(os.path.join(OUT, 'portraits.webp'), quality=84, method=6)
+    chi = sorted(k for k in {f[:-len('_cfront.png')] for f in files if f.endswith('_cfront.png')}
+                 if k not in bad and all(f'{k}_c{v}.png' in files for v in ('side', 'back')))
+    sheet = Image.new('RGBA', (CW * 3 * SCOLS, CH * max(1, (len(chi) + SCOLS - 1) // SCOLS)))
+    for i, k in enumerate(chi):
+        x, y = (i % SCOLS) * CW * 3, (i // SCOLS) * CH
+        for j, v in enumerate(('front', 'side', 'back')):
+            im = Image.open(os.path.join(CUT, f'{k}_c{v}.png')).convert('RGBA')
+            sheet.alpha_composite(im, (x + j * CW + (CW - im.width) // 2, y + CH - 1 - im.height))
+        idx.setdefault(k, {})['c'] = [x, y]
+    sheet.save(os.path.join(OUT, 'chibi.png'), optimize=True)
+    with open(os.path.join(ROOT, 'js', 'ai_art.js'), 'w', encoding='utf-8') as f:
+        f.write('// Made by tools/ai_pack.py from the AI-painted art: cells in assets/ai/. Do not edit by hand.\n')
+        f.write(f'export const AI = {json.dumps(idx, separators=(",", ":"))};\n')
+    print(len(por), 'portraits,', len(cells) - len(por), 'expressions,', len(chi), 'map sprites')
+
+
+if __name__ == '__main__':
+    main()

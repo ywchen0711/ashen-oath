@@ -41,5 +41,7 @@ export function faceOf(u) {
   if (!f && rough >= 2) { const k = r(6); if (k < 2) p.stubble = 1; else if (k < 4) p.beard = p.hc; if (r(3) === 0) p.scar = ['cheek', 'brow', 'chin', 'eye'][r(4)]; if (r(5) === 0) p.patch = 1; }
   if (hair === 'bandana') p.ac = T[0];
   if (u.boss && !f && !p.beard && r(2)) p.beard = p.hc;
+  // the painted plain soldier of the class stands in for them (aiart.js)
+  Object.defineProperty(p, '_ai', { value: 'g_' + look });
   CACHE.set(key, p); return p;
 }

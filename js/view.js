@@ -2,6 +2,7 @@
 // where it can strike, green for staves, a purple danger zone, the path arrow, fog, the soldiers (bobbing while
 // they wait, walking square to square, grey once they've acted), little HP bars and floating numbers.
 import { paintMap, spriteOf } from './tiles.js';
+import { aiSprite } from './aiart.js';
 import { CLASSES } from './data/classes.js';
 import { STATUS_TAG } from './data/items.js';
 import { CAST } from './data/cast.js';
@@ -49,8 +50,13 @@ export class MapView {
       this.look(u); let x = u.x, y = u.y, face = 'down', frame = Math.floor(t * 3 + u.uid * 0.7) % 3;
       if (u.anim) { const A = u.anim; A.t += dt * 9; const i = Math.min(A.path.length - 1, Math.floor(A.t)), j = Math.min(A.path.length - 1, i + 1), k = A.t - i, [x0, y0] = A.path[i], [x1, y1] = A.path[j]; x = x0 + (x1 - x0) * k; y = y0 + (y1 - y0) * k; face = x1 !== x0 ? 'side' : y1 < y0 ? 'up' : 'down'; frame = Math.floor(A.t * 2) % 4; u.flip = x1 < x0; if (A.t >= A.path.length - 1) { u.anim = null; A.done(); } }
       if (u.bump) { u.bump.t += dt * 6; const k = Math.sin(Math.min(1, u.bump.t) * Math.PI) * 0.35; x += u.bump.dx * k; y += u.bump.dy * k; if (u.bump.t >= 1) u.bump = null; }
-      u.ay = y; const s = spriteOf(u, frame === 2 ? 0 : frame, face, u.side === 'player' && u.acted && B.phase === 'player');
-      g.save(); g.translate(x * TS + TS / 2, y * TS + TS); if (u.flip && face === 'side') g.scale(-1, 1); g.drawImage(s, -10 * this.Z, -19 * this.Z - 2, 20 * this.Z, 20 * this.Z); g.restore();
+      u.ay = y; const gray = u.side === 'player' && u.acted && B.phase === 'player';
+      // the painted figure (aiart.js) a little taller than its tile, bobbing as it breathes or walks; else the pixel sprite
+      const ai = aiSprite(u, face, gray);
+      g.save(); g.translate(x * TS + TS / 2, y * TS + TS); if (u.flip && face === 'side') g.scale(-1, 1);
+      if (ai) { g.imageSmoothingEnabled = true; const h = TS * 1.45, w = h * ai.width / ai.height, bob = (frame === 1 ? -1 : 0) * this.Z * (u.anim ? 1.5 : 0.6); g.drawImage(ai, -w / 2, -h + TS * 0.08 + bob, w, h); g.imageSmoothingEnabled = false; }
+      else { const s = spriteOf(u, frame === 2 ? 0 : frame, face, gray); g.drawImage(s, -10 * this.Z, -19 * this.Z - 2, 20 * this.Z, 20 * this.Z); }
+      g.restore();
       if (u.flash) { u.flash -= dt * 3; g.fillStyle = `rgba(255,255,255,${Math.max(0, u.flash)})`; g.fillRect(x * TS, y * TS, TS, TS); }
       if (u.hp < u.stats.hp) { const w = TS * 0.7, bx = x * TS + (TS - w) / 2, by = y * TS + TS - 4; g.fillStyle = '#1a1a1a'; g.fillRect(bx - 1, by - 1, w + 2, 4); g.fillStyle = u.hp / u.stats.hp > 0.5 ? '#5ad85a' : u.hp / u.stats.hp > 0.25 ? '#e8c840' : '#e84a3a'; g.fillRect(bx, by, w * u.hp / u.stats.hp, 2); }
       if (u.boss) { g.fillStyle = '#e8c040'; g.font = `bold ${8 * this.Z}px serif`; g.fillText('♛', x * TS + 1, y * TS + 9 * this.Z); }
