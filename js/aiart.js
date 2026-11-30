@@ -88,7 +88,7 @@ export function aiFighter(u, pose) {
   g.translate(260 + dx, 460 + dy); g.rotate(rot);
   if (pose === 'cast') { const gl = g.createRadialGradient(0, -h * 0.55, 10, 0, -h * 0.55, h * 0.7); gl.addColorStop(0, 'rgba(255,240,180,0.55)'); gl.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = gl; g.fillRect(-h, -h * 1.3, h * 2, h * 1.4); }
   g.drawImage(img, -w / 2, -h, w, h);
-  if (pose === 'hit') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,60,60,0.35)'; g.fillRect(-w, -h - 10, w * 2, h + 20); }
+  if (pose === 'hit') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,60,60,0.2)'; g.fillRect(-w, -h - 10, w * 2, h + 20); }
   c.hand = mounted ? [26, -130] : [24, -86]; c.mounted = mounted;
   FC.set(key, c); return c;
 }

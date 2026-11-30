@@ -83,8 +83,15 @@ def paint_fights(cast):
         c = cast[k]; w, _, neg = who(c, True)
         ride = 'riding' in c['ctags']
         bg = 'pink' if any(x in c['ctags'] for x in ('green', 'olive', 'teal')) else 'green'
-        pr = f'full body, from side, profile, fighting stance, facing left, {bg} background, simple background, {w}, solo, masterpiece, high score'
-        img = ai_art.paint(P, pr, 1216 if ride else 832, 832 if ride else 1216, 11, False, 'chibi, shadow, ' + neg)
+        if ride:
+            # the mount goes first, or it falls past CLIP's 77 tokens and the rider stands on foot
+            gear = [t for t in w.split(', ') if t.startswith(('riding', 'holding'))]
+            w = ', '.join(t for t in w.split(', ') if t not in gear)
+            pr = f'{", ".join(gear)}, full body, from side, facing left, {bg} background, simple background, {w}, solo, masterpiece'
+        else:
+            pr = f'full body, from side, profile, standing, battle stance, holding weapon, facing left, {bg} background, simple background, {w}, solo, masterpiece, high score'
+        # a lunge brings motion effects: the back leg comes out a faded afterimage, which the cut cannot keep
+        img = ai_art.paint(P, pr, 1216 if ride else 832, 832 if ride else 1216, 11, False, 'chibi, shadow, afterimage, motion blur, motion lines, speed lines, transparent, fading, ' + neg)
         img.save(os.path.join(ART, 'fight', f'{k}.png'))
         print(f'fight {i + 1}/{len(todo)} {k} {time.time() - t0:.0f}s', flush=True)
     for k in cast:
