@@ -9,7 +9,6 @@ rando
 situ
 lia
 g_sage
-g_druid
 g_bishop
 g_saint
 g_archbishop

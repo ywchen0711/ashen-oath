@@ -138,7 +138,7 @@ from ai_keycut import painted_right
 # paintings whose background brightens into a glow round the figure, or (the upright repaints on a skeleton) comes
 # back less flat: a looser cut, or a ring of it stays; and how near the background a pocket high up must be to go
 # (the background between a bow and its string)
-LOOSE = {'jiao': (70, 12), 'g_archer': (48, 30), 'g_sniper': (48, 30), 'g_shaman': (48, 12), 'g_mage': (48, 12), 'g_monk': (48, 12)}
+LOOSE = {'jiao': (70, 12), 'g_archer': (48, 30), 'g_sniper': (48, 30), 'g_shaman': (48, 12), 'g_mage': (48, 12), 'g_monk': (48, 12), 'g_druid': (48, 12), 'g_cleric': (48, 12)}
 
 
 def cut_fight(k, ride):
