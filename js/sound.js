@@ -5,12 +5,12 @@
 // critical, a miss, a level up.
 let ctx = null, master = null, musicGain = null, song = null, timer = 0, ON = true;
 // the recorded tracks, and the one playing (an <audio> element, faded in and out)
-const FILES = new Set(['title', 'story', 'tense', 'battle', 'battle2', 'boss', 'ending']), MV = 0.55;
+const FILES = new Set(['title', 'story', 'tense', 'battle', 'battle2', 'boss', 'ending', 'sad', 'warm', 'heroic', 'victory', 'defeat']), MV = 0.55, ONCE = new Set(['ending', 'victory', 'defeat']);
 let cur = null;
 const fade = (a, to, secs, done) => { const from = a.volume, n = Math.max(1, Math.round(secs * 20)); let k = 0; clearInterval(a._f); a._f = setInterval(() => { k++; a.volume = Math.max(0, Math.min(1, from + (to - from) * k / n)); if (k >= n) { clearInterval(a._f); if (done) done(); } }, 50); };
 function playFile(name) {
   if (cur && cur.name === name) { if (ON && cur.a.paused) cur.a.play().catch(() => {}); return true; }
-  const a = new Audio(`assets/music/${name}.m4a?v=1`); a.loop = name !== 'ending'; a.volume = 0;
+  const a = new Audio(`assets/music/${name}.m4a?v=1`); a.loop = !ONCE.has(name); a.volume = 0;
   // a file that will not play: the browser's own little sequencer instead
   a.onerror = () => { if (cur && cur.a === a) { cur = null; synth(name); } };
   if (cur) { const old = cur.a; fade(old, 0, 0.9, () => old.pause()); }

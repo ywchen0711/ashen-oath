@@ -654,6 +654,35 @@ T['ending'] = dict(loop=False, sections=[
          noise=D('g...............', '................', '................', 'g...............', '................')),
 ])
 
+# ---- sad 「餘溫」: what is left when someone is gone (A minor, slow; a violin over cellos)
+_sa = """
+E5:8 D5:4 C5:4 | B4:4 C5:4 A4:8 | F5:6 E5:2 D5:4 C5:4 | ~B4:12 r:4 |
+C5:4 D5:4 E5:4 A5:4 | G5:6 F5:2 E5:8 | D5:4 C5:2 B4:2 C5:4 B4:4 | ~A4:12 r:4 |"""
+_sa_ch = ['Am', 'Am', 'Dm', 'E', 'Am', 'C', 'E', 'Am']
+T['sad'] = dict(loop=True, sections=[dict(bpm=72, transpose=0, p1=_sa, p2=arp_line(_sa_ch, 'hold', 0, lo=52), tri=bass_line(_sa_ch, 'halfs', 0, lo=31))])
+
+# ---- warm 「篝火邊」: laughter round the campfire (G major, light; flute, plucked strings, tambourine)
+_wa = """
+G5:2 A5:2 B5:4 A5:2 G5:2 E5:4 | D5:4 G5:4 A5:4 B5:4 | C6:4 B5:2 A5:2 B5:4 G5:4 | A5:12 r:4 |
+G5:2 A5:2 B5:4 A5:2 G5:2 E5:4 | D5:4 E5:2 G5:2 A5:4 B5:4 | A5:2 G5:2 E5:2 D5:2 E5:4 F#5:4 | G5:12 r:4 |"""
+_wa_ch = ['G', 'G', 'C', 'D', 'G', 'Em', 'D', 'G']
+T['warm'] = dict(loop=True, sections=[dict(bpm=112, transpose=0, p1=_wa, p2=arp_line(_wa_ch, 'broken8', 0, lo=55), tri=bass_line(_wa_ch, 'oompah', 0, lo=31),
+    noise=D(*(['k...h.o.k...h.o.', 'k...h.o.k.k.h.o.'] * 3 + ['k...h.o.k...h.o.', 'k...h.o.k.s.s.s.'])))])
+
+# ---- heroic 「誓言高揚」: the oath said aloud, the moment they stand up (Bb major; horns, strings, drums)
+_he = """
+F5:4 Bb5:4 C6:4 D6:4 | Eb6:6 D6:2 C6:8 | Bb5:4 C6:2 D6:2 Eb6:4 F6:4 | !D6:12 r:4 |
+G5:4 Bb5:4 D6:6 C6:2 | Bb5:4 A5:4 G5:8 | Eb6:4 D6:2 C6:2 Bb5:4 A5:4 | !Bb5:12 r:4 |"""
+_he_ch = ['Bb', 'Eb', 'Eb', 'Bb', 'Gm', 'Gm', 'F', 'Bb']
+T['heroic'] = dict(loop=True, sections=[dict(bpm=120, transpose=0, p1=_he, p2=arp_line(_he_ch, 'stab', 0, lo=50), tri=bass_line(_he_ch, 'gallop', 0, lo=31),
+    noise=D('c.......k...s...', 'k...s...k.k.s...', 'k...s...k.k.s...', 'k...s...k.s.ssss', 'c.......k...s...', 'k...s...k.k.s...', 'k...s...k.k.s...', 'T...T...T.T.TTTT'))])
+
+# ---- victory and defeat (short cues at a battle's end)
+T['victory'] = dict(loop=False, sections=[dict(bpm=150, transpose=0, p1='Bb4:2 D5:2 F5:2 Bb5:2 A5:2 Bb5:1 A5:1 ~Bb5:20',
+    p2='F4:2 Bb4:2 D5:2 F5:2 Eb5:2 F5:1 Eb5:1 D5:20', tri='Bb2:8 F2:4 Bb2:20', noise='c.......k...k.k.T...............')])
+T['defeat'] = dict(loop=False, sections=[dict(bpm=70, transpose=0, p1='E5:4 D5:4 C5:4 \\A4:8 r:12', p2='C5:4 B4:4 A4:4 E4:8 r:12', tri='A2:8 F2:4 E2:8 r:12', noise='g...............................')])
+
+
 NAMES = {
     'title': ('灰燼誓約', 'The Ashen Oath'),
     'story': ('灰下的低語', 'Whispers under the Ash'),
@@ -662,6 +691,11 @@ NAMES = {
     'battle2': ('灰燼之風', 'The Wind that Carries the Ash'),
     'boss': ('誓約之主', 'The Lord of the Oath'),
     'ending': ('餘燼之後', 'After the Embers'),
+    'sad': ('餘溫', 'What Warmth Remains'),
+    'warm': ('篝火邊', 'By the Campfire'),
+    'heroic': ('誓言高揚', 'The Oath Said Aloud'),
+    'victory': ('勝利', 'Victory'),
+    'defeat': ('敗退', 'Retreat'),
 }
 
 

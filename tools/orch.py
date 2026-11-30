@@ -924,6 +924,53 @@ ARR['ending'] = dict(rt=2.6, wet=0.27, target=-16.8, tail=4.0, fade=2.5, section
 ])
 
 
+
+# ---- sad: a violin over cellos, the harp now and then, a soft string pad
+ARR['sad'] = dict(rt=2.9, wet=0.31, target=-17.8, parts=[
+    P('p1', 'vln', gain=-1, pan=0.05, vel=0.7, rel=0.5, rev=1.0),
+    P('p2', 'vla', gain=-9, pan=-0.3, vel=0.45, att=0.4, rel=1.0),
+    P('p2', 'harp', gain=-14, pan=0.4, vel=0.45, ring=2.0, skip=lambda st, d, m: st % 16 != 0),
+    P('tri', 'vc', gain=-8, pan=0.2, vel=0.5, gate=0.97, lo=36, att=0.3, rel=1.2),
+    P('tri', 'cb', gain=-14, pan=0.0, vel=0.4, gate=0.97, lo=28, oct=-12, att=0.3, rel=1.2),
+])
+# ---- warm: the flute over plucked strings and a turning harp, bassoon on the bass, tambourine
+ARR['warm'] = dict(rt=1.8, wet=0.2, target=-17.0, parts=[
+    P('p1', 'fl', short='flst', gain=-1, pan=0.1, vel=0.75, rel=0.25, short_max=0.2),
+    P('p1', 'vlnpz', gain=-10, pan=-0.35, vel=0.6),
+    P('p2', 'harp', gain=-8, pan=0.4, vel=0.55, ring=0.6),
+    P('p2', 'vlnpz', oct=-12, gain=-13, pan=-0.4, vel=0.5),
+    P('tri', 'bsn', gain=-8, pan=0.15, vel=0.65, lo=34),
+    P('tri', 'cbpz', gain=-11, pan=0.0, vel=0.7, lo=28),
+    P('drums', None, kit='epic', gain=-8, map={'k': [('bdsoft', -8)], 'h': [('shaker', -14)], 'o': [('tamb', -10)], 's': [('snrim', -10)]}),
+])
+# ---- heroic: horns with the violins an octave up, trombone pads, galloping low strings, drums
+ARR['heroic'] = dict(rt=2.2, wet=0.22, target=-16.3, parts=[
+    P('p1', 'hn', oct=-12, gain=-1, pan=0.15, vel=0.85, rel=0.3, rev=0.9),
+    P('p1', 'vln', short='vlnsp', gain=-5, pan=-0.3, vel=0.75, rel=0.25),
+    P('p2', 'vlnsp', oct=-12, gain=-11, pan=-0.45, vel=0.6),
+    P('tri', 'vcsp', gain=-6, pan=0.15, vel=0.85, lo=36, oct=12),
+    P('tri', 'cbsp', gain=-8, pan=0.0, vel=0.8, lo=28),
+    P('pad', 'tbn', chords='_he_ch', range=(43, 55), gain=-12, pan=0.2, vel=0.55, att=0.2, voices=2),
+    P('pad', 'vla', chords='_he_ch', range=(57, 71), gain=-13, pan=-0.3, vel=0.45, att=0.3),
+    P('drums', None, kit='epic', gain=-2),
+])
+# ---- victory and defeat
+ARR['victory'] = dict(rt=1.8, wet=0.2, target=-16.0, comp=True, parts=[
+    P('p1', 'hn', gain=-1, pan=0.15, vel=0.85, rel=0.5),
+    P('p1', 'vln', oct=12, gain=-8, pan=-0.3, vel=0.7, rel=0.5),
+    P('p2', 'vla', gain=-8, pan=-0.2, vel=0.65, rel=0.5),
+    P('p2', 'harp', gain=-10, pan=0.45, vel=0.6, ring=1.5),
+    P('tri', 'cb', short='cbsp', gain=-9, pan=0.0, vel=0.75, lo=28, rel=0.5),
+    P('drums', None, kit='epic', gain=-2),
+])
+ARR['defeat'] = dict(rt=2.8, wet=0.3, target=-17.2, parts=[
+    P('p1', 'vc', gain=-1, pan=0.05, vel=0.7, rel=0.8),
+    P('p2', 'vla', gain=-8, pan=-0.3, vel=0.5, att=0.2, rel=0.9),
+    P('tri', 'cb', gain=-10, pan=0.0, vel=0.5, att=0.15, rel=1.2, oct=-12, lo=28),
+    P('drums', None, kit='dark', gain=-2, map={'g': [('gongbig', -4)]}),
+])
+
+
 # =================================================================================== track render
 PART_REF = -20.0
 TEMPO = 0.5

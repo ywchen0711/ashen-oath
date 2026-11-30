@@ -20,6 +20,24 @@ import { aiArt } from './aiart.js';
 const $ = (id) => document.getElementById(id);
 const KEY = 'ashenoath.v1', GAME = 'ashenoath';
 const ui = new UI(), fx = new BattleFX(), view = new MapView($('map'));
+// the music follows the mood of each scene told outside battle: what the faces in it show most (sorrow, warmth,
+// alarm, resolve), or else the place's own music (sceneMusic). In battle the battle music stays.
+const MOOD = { 悲: 'sad', 哭: 'sad', 痛: 'sad', 笑: 'warm', 喜: 'warm', 羞: 'warm', 冷: 'tense', 驚: 'tense', 怒: 'tense', 決: 'heroic' };
+function moodOf(lines, least = 2, share = 0.4) {
+  const n = {}; let all = 0;
+  for (const l of lines) if (Array.isArray(l) && l[0] !== '-') { all++; const m = MOOD[l[1]]; if (m) n[m] = (n[m] || 0) + 1; }
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return best && best[1] >= least && best[1] >= all * share ? best[0] : null;
+}
+// line by line: this line and the next five decide; the music changes at most every eight lines (no ping-pong)
+let sceneMusic = 'story', moodNow = null, moodLine = 0, lineNo = 0;
+{ const say0 = ui.say.bind(ui); ui.say = (lines, o) => { moodLine = -99; return say0(lines, o); }; }
+ui.onLine = (ln, queue) => {
+  if (!$('map').hidden || !Array.isArray(ln)) return;
+  lineNo++;
+  const m = moodOf([ln, ...queue.slice(0, 5)]) || sceneMusic;
+  if (m !== moodNow && lineNo - moodLine >= 8) { moodNow = m; moodLine = lineNo; sound.music(m); }
+};
 let S = null, B = null, cloud = null, opt = loadOpt();
 function loadOpt() { try { return { anim: true, speed: 1, art: 'ai', ...JSON.parse(localStorage.getItem('ashenoath.opt') || '{}') }; } catch (e) { return { anim: true, speed: 1 }; } }
 const saveOpt = () => { try { localStorage.setItem('ashenoath.opt', JSON.stringify(opt)); } catch (e) { /* */ } };
@@ -66,7 +84,7 @@ const has = (id) => S.army.some((u) => u.id === id) || S.dead.includes(id);
 function joinArmy(id) { if (has(id)) return null; const u = recruit(id); S.army.push(u); return u; }
 async function chapter(ch, resume) {
   // the darker places get the tense theme
-  sound.music(ch.music || (['prison', 'ember', 'tomb', 'marsh', 'barricade'].includes(ch.bg) ? 'tense' : 'story'));
+  sceneMusic = ch.music || (['prison', 'ember', 'tomb', 'marsh', 'barricade'].includes(ch.bg) ? 'tense' : 'story'); moodNow = sceneMusic; sound.music(sceneMusic);
   if (!resume) {
     await ui.card(ch.no, ch.title, ch.sub);
     for (const id of ch.joinBefore || []) joinArmy(id);
@@ -89,7 +107,7 @@ async function chapter(ch, resume) {
 let armyBefore = null;
 function restoreArmy() { if (armyBefore) { S.army = armyBefore.army.map((u) => ({ ...u, items: u.items.map((i) => ({ ...i })), stats: { ...u.stats } })); S.convoy = armyBefore.convoy.map((i) => ({ ...i })); S.gold = armyBefore.gold; S.supportPts = { ...armyBefore.supportPts }; } }
 async function afterChapter(ch) {
-  sound.music('story');
+  sceneMusic = 'story'; moodNow = 'story'; sound.music('story');
   if (ch.outro) await ui.say(typeof ch.outro === 'function' ? ch.outro(S, B) : ch.outro, { bg: ch.outroBg || ch.bg || 'black' });
   for (const d of ch.after || []) { if (d.join) joinArmy(d.join); if (d.leave) S.army = S.army.filter((u) => u.id !== d.leave); if (d.promote) { const u = S.army.find((x) => x.id === d.promote[0]); if (u && cls(u).tier === 1) { const gains = promote(u, d.promote[1]); await ui.levelUp(u, gains, u.lv); } } if (d.item) S.convoy.push({ id: d.item, uses: ITEMS[d.item].uses }); if (d.gold) S.gold += d.gold; if (d.flag) S.flags[d.flag] = true; if (d.give) { const u = S.army.find((x) => x.id === d.give[0]); if (u) u.items.unshift({ id: d.give[1], uses: ITEMS[d.give[1]].uses }); } }
   if (ch.afterFn) ch.afterFn(S, B);
@@ -196,9 +214,10 @@ async function battle(ch, chosen, resume) {
     for (const u of B.lost) if (u.side === 'player' && u.id && !u.lord) { if (S.mode === 'classic') { S.dead.push(u.id); S.army = S.army.filter((x) => x !== u); } }
     for (const it of B.convoyAdd) S.convoy.push(it); S.gold += B.gold; S.flags = B.flags;
     for (const u of S.army) { u.dead = false; u.x = null; }
-    sound.play('win'); await ui.banner('勝利', 'gold');
+    sound.music('victory'); await ui.banner('勝利', 'gold');
     writeSlot('suspend', null);
   }
+  if (!won) sound.music('defeat');
   $('map').hidden = true; ui.clear();
   return won ? 'win' : 'lose';
 }

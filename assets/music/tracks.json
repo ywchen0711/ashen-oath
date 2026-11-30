@@ -40,5 +40,35 @@
   "en": "After the Embers",
   "loop": false,
   "dur": 156.894
+ },
+ "sad": {
+  "zh": "餘溫",
+  "en": "What Warmth Remains",
+  "loop": true,
+  "dur": 53.333
+ },
+ "warm": {
+  "zh": "篝火邊",
+  "en": "By the Campfire",
+  "loop": true,
+  "dur": 34.286
+ },
+ "heroic": {
+  "zh": "誓言高揚",
+  "en": "The Oath Said Aloud",
+  "loop": true,
+  "dur": 32.0
+ },
+ "victory": {
+  "zh": "勝利",
+  "en": "Victory",
+  "loop": false,
+  "dur": 4.342
+ },
+ "defeat": {
+  "zh": "敗退",
+  "en": "Retreat",
+  "loop": false,
+  "dur": 8.457
  }
 }

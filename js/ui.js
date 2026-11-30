@@ -37,6 +37,8 @@ export class UI {
       if (!Array.isArray(ln) && ln.choice) { const r = await this.menu(ln.opts.map((o, k) => ({ id: k, label: o[0] })), innerWidth / 2 - 180, innerHeight / 2 - 120, ln.choice); const o = ln.opts[r ?? 0]; if (o[1] && this.flags) this.flags[o[1]] = o[2] ?? true; if (o[3]) queue.unshift(...o[3]); continue; }
       if (!Array.isArray(ln) && ln.if) { const ok = typeof ln.if === 'function' ? ln.if(this.flags || {}) : this.flags && this.flags[ln.if]; const sub = ok ? ln.then : ln.else; if (sub && sub.length) queue.unshift(...sub); continue; }
       if (!Array.isArray(ln)) { if (ln.bg) { bg.getContext('2d').drawImage(backdrop(ln.bg), 0, 0); if (!bg.parentNode) box.prepend(bg); box.classList.add('scene'); } if (ln.clear) { L.innerHTML = ''; Rr.innerHTML = ''; slot.left = slot.right = null; } continue; }
+      // (whoever wants to follow the scene line by line: the music, in main.js)
+      if (this.onLine) this.onLine(ln, queue);
       let [who, ex, words] = ln.length === 2 ? [ln[0], '平', ln[1]] : ln;
       if (who === '-') { L.classList.add('dim'); Rr.classList.add('dim'); name.hidden = true; text.className = 'ttext narr'; }
       else {
