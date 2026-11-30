@@ -69,10 +69,10 @@ function tags(id, c) {
 // what a class carries and rides (the looks in js/tiles.js)
 const WEAPON = { sword: 'holding sword', rapier: 'holding rapier', katana: 'holding katana', dagger: 'holding dagger', lance: 'holding spear', halberd: 'holding halberd',
   axe: 'holding axe', bow: 'holding bow', tome: 'holding book', staff: 'holding staff', lute: 'holding lute', fan: 'holding fan' };
-const MOUNT = { horse: 'riding horse', gull: 'riding giant white seagull', wyvern: 'riding wyvern', wolf: 'riding giant grey wolf' };
+const MOUNT = { pegasus: 'riding white pegasus', tiger: 'riding tiger', horse: 'riding horse', gull: 'riding giant white seagull', wyvern: 'riding wyvern', wolf: 'riding giant grey wolf' };
 const LOOK = {
   sword: ['sword'], princess: ['rapier'], myrm: ['sword'], merc: ['sword'], fighter: ['axe'], brigand: ['axe'], soldier: ['lance'], knight: ['lance'], cav: ['lance', 'horse'], archer: ['bow'],
-  gull: ['lance', 'gull'], wyvern: ['axe', 'wyvern'], mage: ['tome'], cleric: ['staff'], monk: ['tome'], shaman: ['tome'], thief: ['dagger'], bard: ['lute'], wolf: ['lance', 'wolf'], pirate: ['axe'],
+  gull: ['lance', 'gull'], pegasus: ['lance', 'pegasus'], pegasuslord: ['lance', 'pegasus'], tiger: ['lance', 'tiger'], tigerlord: ['axe', 'tiger'], wyvern: ['axe', 'wyvern'], mage: ['tome'], cleric: ['staff'], monk: ['tome'], shaman: ['tome'], thief: ['dagger'], bard: ['lute'], wolf: ['lance', 'wolf'], pirate: ['axe'],
   oath: ['sword'], queen: ['rapier'], sm: ['katana'], assassin: ['dagger'], hero: ['sword'], warrior: ['axe'], berserker: ['axe'], halberd: ['halberd'], general: ['lance'], gk: ['lance', 'horse'],
   paladin: ['lance', 'horse'], sniper: ['bow'], ranger: ['bow', 'horse'], gulllord: ['lance', 'gull'], storm: ['lance', 'gull'], wyvernlord: ['lance', 'wyvern'], sage: ['tome'], spellblade: ['sword'],
   bishop: ['staff'], valkyrie: ['staff', 'horse'], druid: ['tome'], rogue: ['dagger'], wolfking: ['axe', 'wolf'], saint: ['staff'], darkknight: ['sword', 'horse'], strategist: ['fan'],
@@ -82,7 +82,7 @@ const kit = (look) => { const [w, m] = LOOK[look] || ['sword']; return [MOUNT[m]
 const GEN = {
   sword: '1boy, swordsman, leather armor', princess: '1girl, noble lady, gown', myrm: '1boy, swordsman, eastern robe', merc: '1boy, mercenary, leather armor, cape', fighter: '1boy, burly fighter, vest, muscular',
   brigand: '1boy, bandit, bare chest, muscular, bandana', soldier: '1boy, soldier, helmet, chainmail', knight: '1boy, armored knight, full plate armor, helmet', cav: '1boy, cavalier, armor',
-  archer: '1boy, archer, hunter outfit, quiver', gull: '1girl, sky knight, flight leathers', wyvern: '1boy, wyvern rider, armor, helmet', mage: '1boy, mage, robe, wizard hat', cleric: '1girl, nun, nun habit',
+  archer: '1boy, archer, hunter outfit, quiver', pegasus: '1girl, pegasus knight, light armor', pegasuslord: '1girl, pegasus knight captain, armor, cape', tiger: '1boy, eastern cavalry, lamellar armor', tigerlord: '1boy, eastern general, lamellar armor, cape', gull: '1girl, sky knight, flight leathers', wyvern: '1boy, wyvern rider, armor, helmet', mage: '1boy, mage, robe, wizard hat', cleric: '1girl, nun, nun habit',
   monk: '1boy, priest, white robe', shaman: '1boy, dark mage, hooded robe', thief: '1boy, thief, hood, leather clothes', bard: '1boy, bard, performer costume, feathered hat', wolf: '1girl, wolf rider, fur cloak',
   pirate: '1boy, pirate, bandana, striped shirt', oath: '1boy, swordsman, long coat, cape', queen: '1girl, queen, gown, crown, cape', sm: '1boy, swordmaster, eastern robe', assassin: '1boy, assassin, black hood',
   hero: '1boy, hero, armor, cape', warrior: '1boy, warrior, horned helmet, fur, muscular', berserker: '1boy, berserker, bare chest, horned helmet, muscular', halberd: '1boy, halberdier, helmet, light armor',

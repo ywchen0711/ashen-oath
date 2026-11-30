@@ -27,14 +27,14 @@ const inkOf = (c) => (typeof c === 'string' && (c[0] === '#' || c.startsWith('rg
 const v = (a, l = 1) => [Math.sin(a) * l, Math.cos(a) * l]; // a direction measured from straight down, forward is positive
 const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
 const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-const MOUNT = { cav: 'horse', paladin: 'horse', gk: 'horse', ranger: 'horse', valkyrie: 'horse', darkknight: 'horse', inquisitor: 'horse', gull: 'pegasus', gulllord: 'pegasus', storm: 'pegasus', wyvern: 'wyvern', wyvernlord: 'wyvern', wolf: 'wolf', wolfking: 'wolf' };
+const MOUNT = { cav: 'horse', paladin: 'horse', gk: 'horse', ranger: 'horse', valkyrie: 'horse', darkknight: 'horse', inquisitor: 'horse', gull: 'pegasus', gulllord: 'pegasus', pegasus: 'pegasus', pegasuslord: 'pegasus', tiger: 'wolf', tigerlord: 'wolf', storm: 'pegasus', wyvern: 'wyvern', wyvernlord: 'wyvern', wolf: 'wolf', wolfking: 'wolf' };
 const HEAVY = { knight: 1, general: 1, gk: 1, regent: 1 };
 const HELM = { knight: 1, general: 1, gk: 1, soldier: 1, halberd: 1, darkknight: 1, wyvern: 1, wyvernlord: 1, regent: 1, warrior: 1 };
 const ROBE = { mage: 1, cleric: 1, monk: 1, shaman: 1, sage: 1, bishop: 1, druid: 1, saint: 1, strategist: 1, archbishop: 1, princess: 1, queen: 1, valkyrie: 1, storm: 1, bard: 1, spellblade: 0 };
 const HOOD = { thief: 1, assassin: 1, rogue: 1, shaman: 1, druid: 1, archer: 1 };
 const BARE = { fighter: 1, brigand: 1, berserker: 1, pirate: 1 };
-const CAPE = { sword: 1, oath: 1, hero: 1, paladin: 1, queen: 1, regent: 1, gulllord: 1, wyvernlord: 1, general: 1, sniper: 1, sage: 1, archbishop: 1, darkknight: 1, inquisitor: 1, spellblade: 1, wolfking: 1, gk: 1, sm: 1 };
-const FEMALE = { cleric: 1, valkyrie: 1, gull: 1, gulllord: 1, storm: 1, saint: 1, princess: 1, queen: 1 };
+const CAPE = { pegasuslord: 1, tigerlord: 1, sword: 1, oath: 1, hero: 1, paladin: 1, queen: 1, regent: 1, gulllord: 1, wyvernlord: 1, general: 1, sniper: 1, sage: 1, archbishop: 1, darkknight: 1, inquisitor: 1, spellblade: 1, wolfking: 1, gk: 1, sm: 1 };
+const FEMALE = { pegasus: 1, pegasuslord: 1, cleric: 1, valkyrie: 1, gull: 1, gulllord: 1, storm: 1, saint: 1, princess: 1, queen: 1 };
 const HAT = { mage: 1, sage: 1 };
 const HAIRS = ['#3a2a1a', '#5a3a20', '#8a5a2a', '#2a2426', '#a87a3a', '#6a4a3a', '#4a3a30', '#7a3a24'];
 const EYES = ['#4a6a9a', '#5a4a3a', '#3a7a5a', '#6a4a2a', '#5a5a7a'];

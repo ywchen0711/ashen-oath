@@ -80,7 +80,7 @@ const POSE = { idle: [0, 0, 0, 0, 1], wind: [-0.05, -8, 0, -30, 0.96], run: [0.0
   land: [0.02, 4, 3, 10, 0.97], hit: [-0.08, -14, 0, -34, 0.97], dodge: [-0.04, -28, -6, -18, 1], cast: [-0.03, -4, 0, -10, 1.01], shoot: [-0.03, -6, 0, -12, 1] };
 const poseOf = (p) => { const m = /^(\w+)>(\w+)@([\d.]+)$/.exec(p); if (!m) return POSE[p] || POSE.idle; const a = POSE[m[1]] || POSE.idle, b = POSE[m[2]] || POSE.idle, t = +m[3]; return a.map((v, i) => v + (b[i] - v) * t); };
 const fightKey = (u) => { if (u.id && FIG.has(u.id)) return u.id; const k = 'g_' + ((CLASSES[u.cls] || {}).look || 'sword'); return FIG.has(k) ? k : null; };
-const MOUNTED = new Set(['cav', 'gull', 'wyvern', 'wolf', 'gk', 'paladin', 'ranger', 'gulllord', 'storm', 'wyvernlord', 'valkyrie', 'wolfking', 'darkknight', 'inquisitor']);
+const MOUNTED = new Set(['pegasus', 'pegasuslord', 'tiger', 'tigerlord', 'cav', 'gull', 'wyvern', 'wolf', 'gk', 'paladin', 'ranger', 'gulllord', 'storm', 'wyvernlord', 'valkyrie', 'wolfking', 'darkknight', 'inquisitor']);
 const FC = new Map();
 // the painted key poses (tools/ai_poses.py) a battle pose cuts to, when the person has them
 const FRAME = { idle: 'guard', run: 'guard', run2: 'strike', wind: 'wind', strike: 'strike', follow: 'strike', land: 'strike', hit: 'hit', dodge: 'hit', cast: 'cast', shoot: 'shoot' };

@@ -4,7 +4,7 @@ import { MapView } from './view.js';
 import { UI, el, esc, wait } from './ui.js?v=3';
 import { BattleFX } from './battlefx.js';
 import { Battle } from './engine.js';
-import { CHAPTERS } from './data/story.js';
+import { CHAPTERS, chapterIndex } from './data/story.js';
 import { SUPPORTS, SUPPORT_LEVELS } from './data/supports.js';
 import { ENDINGS } from './data/endings.js';
 import { CAST } from './data/cast.js';
@@ -56,11 +56,12 @@ function volumePanel() {
 // ---------------------------------------------------------------- saves
 const fresh = (mode) => ({ v: 1, mode, ch: 0, army: [], convoy: [], gold: 0, supports: {}, supportPts: {}, seenSup: {}, flags: {}, dead: [], time: 0, seed: Math.floor(Math.random() * 1e9), slot: 0 });
 const strip = (u) => { const { x, y, ax, ay, anim, bump, flash, from, moved, acted, rescuing, rescuedBy, look, status, torch, miracleUsed, flip, warpPending, talkMark, dead, left, _wid, quoted, off, ...keep } = u; return keep; };
-function snapshot() { return { ...S, army: S.army.map(strip) }; }
+// a save names its chapter by id, so chapters set in later (the legends) do not move it
+function snapshot() { return { ...S, chId: CHAPTERS[S.ch] ? CHAPTERS[S.ch].id : 'end', army: S.army.map(strip) }; }
 function readSlots() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
 function writeSlot(n, data) { const all = readSlots(); all[n] = data; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* full */ } if (cloud) cloud.touch(GAME, KEY); }
 function save(n = S.slot) { S.slot = n; writeSlot(n, { ...snapshot(), savedAt: Date.now(), chName: CHAPTERS[S.ch] ? `${CHAPTERS[S.ch].no}　${CHAPTERS[S.ch].title}` : '終章' }); }
-function load(data) { S = { ...fresh(data.mode), ...data, army: data.army.map((u) => ({ ...u })) }; setUid(Math.max(1, ...S.army.map((u) => u.uid || 0)) + 1); }
+function load(data) { S = { ...fresh(data.mode), ...data, army: data.army.map((u) => ({ ...u })) }; S.ch = chapterIndex(data); setUid(Math.max(1, ...S.army.map((u) => u.uid || 0)) + 1); }
 // ---------------------------------------------------------------- the title
 async function title() {
   B = null; $('map').hidden = true; ui.clear(); sound.music('title');
