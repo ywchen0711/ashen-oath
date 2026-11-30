@@ -18,6 +18,7 @@ g_strategist
 bertrand
 g_wyvern
 g_wyvernlord
+jiao
 [side]
 baoji
 huoxiao

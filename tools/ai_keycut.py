@@ -73,10 +73,11 @@ def soft(img, m):
     return Image.fromarray((m * 255).astype(np.uint8)).resize(img.size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.5))
 
 
-def cut(img, H, MAXW):
-    """Cropped to the figure and shrunk to fit H tall and MAXW wide (map sprites, battle figures)."""
+def cut(img, H, MAXW, tol=22):
+    """Cropped to the figure and shrunk to fit H tall and MAXW wide (map sprites, battle figures). tol: as in mask (a
+    background that brightens into a glow round the figure needs more)."""
     img = img.convert('RGB')
-    m = mask(img)
+    m = mask(img, tol=tol)
     if m is None:
         return None
     sm = soft(img, m)
