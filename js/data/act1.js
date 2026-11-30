@@ -440,7 +440,7 @@ export default [
   chests: { '12,8': 'goldBag' },
   units: [
     { id: 'varl', x: 8, y: 6, side: 'ally', ai: 'range' },
-    { cls: 'bard', lv: 1, x: 9, y: 7, side: 'ally', ai: 'flee', id: 'cora', name: '柯拉', tag: 'cora', npc: 1, items: [], generic: 1 },
+    { cls: 'bard', lv: 1, x: 9, y: 7, side: 'ally', ai: 'flee', id: 'cora', name: '柯拉', tag: 'cora', npc: 1, items: [], generic: 1, bonus: { hp: 6, def: 2 } },
     { id: 'tim', x: 13, y: 8, side: 'enemy', ai: 'thief', generic: 0 },
     E('soldier', 3, 17, 3, ['ironLance'], { ai: 'hold' }),
     E('soldier', 3, 18, 3, ['ironLance'], { ai: 'range' }),
@@ -449,7 +449,7 @@ export default [
     E('archer', 3, 20, 2, ['ironBow']),
     E('archer', 3, 20, 11, ['ironBow']),
     E('mercenary', 3, 14, 6, ['ironSword'], { ai: 'charge', hunt: ['varl'] }),
-    E('soldier', 3, 9, 10, ['ironLance'], { ai: 'charge', hunt: ['cora'] }),
+    E('soldier', 3, 9, 12, ['ironLance'], { ai: 'charge', hunt: ['varl'] }),
     E('mage', 3, 21, 6, ['fire'], { name: '審判庭魔道士' }),
   ],
   reinforce: [
@@ -467,7 +467,7 @@ export default [
   mapIntro: [
     ['owen', '平', '別戀戰。所有人往東邊的橋撤，從地圖東側脫離。'],
     ['ashelia', '平', '還有那個男人和小女孩。小女孩一定要平安離開。'],
-    ['-', '（勝利條件：黎恩、艾希莉亞和柯拉從東側脫離——站上東邊緣的格子，選「脫離」。柯拉會自己往東跑。）'],
+    ['-', '（勝利條件：黎恩、艾希莉亞和柯拉從東側脫離——站上東邊緣的格子，選「脫離」。柯拉會躲開敵人往東走，但路被擋住時會停下來等你們開路。）'],
     ['-', '（鎮上有武器店和道具店，站上去就能買東西。）'],
   ],
   outro: [

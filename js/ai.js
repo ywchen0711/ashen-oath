@@ -6,7 +6,7 @@
 //   raid       goes for the villages to burn them, fighting only what blocks the way
 //   thief      runs for the chests, takes what is inside and runs for the exit
 //   seize      makes for a target square (defend maps: if it gets there, you lose)
-//   flee       a civilian running for an exit
+//   flee       a civilian making for an exit, keeping out of reach of the other side
 //   heal       (any staff user) mends the most hurt of its friends first
 // Choosing whom to hit: the most damage it can expect to deal, a big pull toward kills, a push away from heavy
 // counter-attacks, and a liking for the people it was told to hunt.
@@ -35,6 +35,18 @@ function score(u, w, t, ctx, ownCounter) {
   if (u.hunt && (u.hunt.includes(t.id) || u.hunt.includes(t.uid) || (u.hunt.includes('lord') && t.lord))) s += 25;
   if (t.npc) s += 8; if (f.A.hit < 30) s -= 15;
   return { s, f };
+}
+// how many of these foes could strike each square on their next turn (those standing fast only from where they are)
+function danger(foes, ctx) {
+  const { F, units } = ctx, n = new Map();
+  for (const o of foes) {
+    const still = o.ai === 'hold' || o.ai === 'boss' || ((o.ai || '').startsWith('guard') && !o.awake);
+    let hits;
+    if (still) { hits = new Set(); for (const w of weapons(o)) { const [lo, hi] = rangeOf(o, w); for (const [x, y] of F.ring(o.x, o.y, lo, hi)) hits.add(y * F.W + x); } }
+    else hits = F.threat(o, units).hits;
+    for (const k of hits) n.set(k, (n.get(k) || 0) + 1);
+  }
+  return n;
 }
 export function think(u, ctx) {
   const { F, units, R } = ctx; const ai = u.ai || 'range';
@@ -75,7 +87,12 @@ export function think(u, ctx) {
   if (ai === 'charge' || (ai.startsWith('guard') && u.awake) || (ai === 'raid' && (!goals || !goals.length))) goals = foes.map((o) => [o.x, o.y]);
   if (!goals || !goals.length) return { wait: true };
   const d = distanceField(F, u, goals, units); let pick = [u.x, u.y], pd = d[u.y * F.W + u.x];
-  for (const [x, y] of stands) { const v = d[y * F.W + x]; if (v < pd) { pd = v; pick = [x, y]; } }
+  if (ai === 'flee' && u.npc) {
+    // a civilian keeps out of reach: the fewest foes able to strike the square next turn first, then the nearest the exit
+    const n = danger(foes, ctx), key = (x, y) => (n.get(y * F.W + x) || 0) * 1e6 + d[y * F.W + x];
+    let pk = key(u.x, u.y);
+    for (const [x, y] of stands) { const v = key(x, y); if (v < pk) { pk = v; pick = [x, y]; } }
+  } else for (const [x, y] of stands) { const v = d[y * F.W + x]; if (v < pd) { pd = v; pick = [x, y]; } }
   const on = (g) => g.some(([gx, gy]) => gx === pick[0] && gy === pick[1]);
   if (ai === 'raid' && on(goals) && ctx.villages().some((v) => v.x === pick[0] && v.y === pick[1])) return { move: pick, raze: true };
   if (ai === 'thief' && !u.loot && ctx.chests().some((c) => c.x === pick[0] && c.y === pick[1])) return { move: pick, loot: true };
