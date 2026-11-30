@@ -14,6 +14,7 @@ import ai_art, ai_chibi
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ai_paint import who
+import ai_keycut
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
@@ -102,9 +103,8 @@ def cut_fight(k, ride):
     src = os.path.join(ART, 'fight', f'{k}.png')
     if not os.path.exists(src):
         return
-    # the sprite cut of ai_chibi, at battle size
-    ai_chibi.H, ai_chibi.MAXW = (300, 420) if ride else (250, 220)
-    im = ai_chibi.cut(Image.open(src))
+    # the sprite cut (ai_keycut, which tells pink background from skin), at battle size
+    im = ai_keycut.cut(Image.open(src), *((300, 420) if ride else (250, 220)))
     if im is None:
         print('cut failed', k); return
     im.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, 'fight', f'{k}.webp'), quality=86, method=6)

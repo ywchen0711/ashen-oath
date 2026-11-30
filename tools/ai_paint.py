@@ -14,6 +14,8 @@ Work already on disk is skipped, so a run can be stopped and resumed.
 import json, os, sys, time
 sys.path.insert(0, 'C:/LongmenTactics/tools')
 import ai_art, ai_chibi
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ai_keycut
 from ai_cut import portrait as cut_portrait
 from PIL import Image
 
@@ -53,7 +55,8 @@ def cut_chibi(k, seed=11):
         if not os.path.exists(src):
             continue
         try:
-            im = ai_chibi.cut(Image.open(src))
+            # (ai_keycut: the pink background behind people in green is told apart from skin)
+            im = ai_keycut.cut(Image.open(src), ai_chibi.H, ai_chibi.MAXW)
         except OSError:
             os.remove(src)
             continue

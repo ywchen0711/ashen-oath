@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, 'C:/LongmenTactics/tools')
 import ai_cut as C
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ai_keycut
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art', 'poses')
@@ -124,28 +125,9 @@ def paint(cast, ids, only):
 
 def cut(src, dst):
     """The figure off its flat background (weapon pieces kept), at one fixed scale on the whole frame, facing right."""
-    img = Image.open(src).convert('RGB')
-    a = np.asarray(img.resize((img.width // 4, img.height // 4), Image.BOX)).astype(np.int16)
-    bg = C.flood_bg(a, 40)
-    found, label = C.figures(~bg)
-    if not found:
+    out = ai_keycut.cut_frame(Image.open(src), SCALE)
+    if out is None:
         return False
-    big = max((label == f[2]).sum() for f in found)
-    m = np.zeros(bg.shape, bool)
-    for f in found:
-        if (label == f[2]).sum() >= big * 0.03:
-            m |= label == f[2]
-    ref = np.median(np.array([a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]]), axis=0)
-    near = (np.abs(a - ref).sum(axis=2) <= 30) & m
-    hf, hl = C.figures(near)
-    for _, _, k in hf:
-        if (hl == k).sum() >= 12:
-            m &= hl != k
-    m = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
-    mask = Image.fromarray((m * 255).astype(np.uint8)).resize(img.size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.5))
-    size = (round(W * SCALE), round(H * SCALE))
-    out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 60, 2)).convert('RGBA')
-    out.putalpha(mask.resize(size, Image.LANCZOS))
     out.transpose(Image.FLIP_LEFT_RIGHT).save(dst, quality=86, method=6)
     return True
 
