@@ -1,2 +1,4 @@
 edwin_guard
 edwin_cast
+varl_hit
+gavin_hit
