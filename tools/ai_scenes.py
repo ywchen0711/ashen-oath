@@ -75,13 +75,33 @@ def paint_bgs(ids):
             Image.open(src).convert('RGB').resize((960, 540), Image.LANCZOS).save(os.path.join(OUT, 'bg', f'{k}.webp'), quality=82, method=6)
 
 
+# what makes a face itself, which a small full-body painting tends to lose (and drift to a pretty young face)
+import re
+MARK = re.compile(r'beard|stubble|mustache|eyepatch|dark skin|old man|old woman|elderly|middle-aged|muscular|scar|bald|wrinkle|mask')
+
+
+def core(c):
+    """The person's tags reordered: who they are (gender, age) and what marks them out first, then the rest; and for
+    the men with a beard or some years, words that keep them from turning into pretty boys."""
+    w, _, neg = who(c, True)
+    tags = w.split(', '); head, rest = tags[:2], tags[2:]
+    marks = [t for t in rest if MARK.search(t)]
+    rest = [t for t in rest if t not in marks]
+    male = tags[0] == '1boy'
+    if male and any(re.search(r'beard|middle-aged|old|muscular|bald', t) for t in marks):
+        head = [head[0], 'man' if 'young' in head[1] else head[1], 'mature male', 'manly']; neg = 'bishounen, feminine, androgynous, 1girl, ' + neg
+    elif male:
+        neg = 'feminine, 1girl, ' + neg
+    return ', '.join(head + marks + rest), neg
+
+
 def paint_fights(cast):
     os.makedirs(os.path.join(ART, 'fight'), exist_ok=True); os.makedirs(os.path.join(OUT, 'fight'), exist_ok=True)
     todo = [k for k in cast if not os.path.exists(os.path.join(ART, 'fight', f'{k}.png'))]
     P, t0 = None, time.time()
     for i, k in enumerate(todo):
         P = P or ai_art.pipe(False)
-        c = cast[k]; w, _, neg = who(c, True)
+        c = cast[k]; w, neg = core(c)
         ride = 'riding' in c['ctags']
         bg = 'pink' if any(x in c['ctags'] for x in ('green', 'olive', 'teal')) else 'green'
         if ride:
