@@ -128,7 +128,7 @@ function restoreArmy() { if (armyBefore) { S.army = armyBefore.army.map((u) => (
 async function afterChapter(ch) {
   sceneMusic = 'story'; moodNow = 'story'; sound.music('story');
   if (ch.outro) await ui.say(typeof ch.outro === 'function' ? ch.outro(S, B) : ch.outro, { bg: ch.outroBg || ch.bg || 'black' });
-  for (const d of ch.after || []) { if (d.join) joinArmy(d.join); if (d.leave) S.army = S.army.filter((u) => u.id !== d.leave); if (d.promote) { const u = S.army.find((x) => x.id === d.promote[0]); if (u && cls(u).tier === 1) { const gains = promote(u, d.promote[1]); await ui.levelUp(u, gains, u.lv); } } if (d.item) S.convoy.push({ id: d.item, uses: ITEMS[d.item].uses }); if (d.gold) S.gold += d.gold; if (d.flag) S.flags[d.flag] = true; if (d.give) { const u = S.army.find((x) => x.id === d.give[0]); if (u) u.items.unshift({ id: d.give[1], uses: ITEMS[d.give[1]].uses }); } }
+  for (const d of ch.after || []) { if (d.if && !(S.flags || {})[d.if]) continue; if (d.join) joinArmy(d.join); if (d.leave) S.army = S.army.filter((u) => u.id !== d.leave); if (d.promote) { const u = S.army.find((x) => x.id === d.promote[0]); if (u && cls(u).tier === 1) { const gains = promote(u, d.promote[1]); await ui.levelUp(u, gains, u.lv); } } if (d.item) S.convoy.push({ id: d.item, uses: ITEMS[d.item].uses }); if (d.gold) S.gold += d.gold; if (d.flag) S.flags[d.flag] = true; if (d.give) { const u = S.army.find((x) => x.id === d.give[0]); if (u) u.items.unshift({ id: d.give[1], uses: ITEMS[d.give[1]].uses }); } }
   if (ch.afterFn) ch.afterFn(S, B);
   for (const u of S.army) { u.hp = u.stats.hp; }
   S.ch++; const sv = await ui.confirm('要存檔嗎？', '存檔', '不存'); if (sv) save(); writeSlot('suspend', null);
