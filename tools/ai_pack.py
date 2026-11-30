@@ -61,6 +61,7 @@ def main():
     # the backdrops and battle figures (tools/ai_scenes.py) are single pictures, fetched as the game starts
     listing = lambda d: sorted(f[:-5] for f in os.listdir(os.path.join(OUT, d)) if f.endswith('.webp')) if os.path.isdir(os.path.join(OUT, d)) else []
     bgs, fights = listing('bg'), [k for k in listing('fight') if k not in bad]
+    poses = [k for k in listing('pose') if k.rsplit('_', 1)[0] not in bad]
     with open(os.path.join(ROOT, 'js', 'ai_art.js'), 'w', encoding='utf-8') as f:
         f.write('// Made by tools/ai_pack.py from the AI-painted art: cells in assets/ai/. Do not edit by hand.\n')
         f.write(f'export const AI = {json.dumps(idx, separators=(",", ":"))};\n')
@@ -68,6 +69,7 @@ def main():
         f.write(f'export const AI_V = {int(time.time())};\n')
         f.write(f'export const AI_BG = {json.dumps(bgs)};\nexport const AI_FIGHT = {json.dumps(fights)};\n')
         f.write(f'export const AI_PROPS = {json.dumps(props, separators=(",", ":")) if props else "null"};\n')
+        f.write(f'export const AI_POSES = {json.dumps(poses)};\n')
     print(len(bgs), 'backdrops,', len(fights), 'battle figures,', sum(map(len, props.values())), 'map things')
     print(len(por), 'portraits,', len(cells) - len(por), 'expressions,', len(chi), 'map sprites')
 
