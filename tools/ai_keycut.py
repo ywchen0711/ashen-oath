@@ -39,9 +39,10 @@ def flood(a, tol):
     return bg, ref
 
 
-def mask(img, keep=None, tol=22):
+def mask(img, keep=None, tol=22, exact=12):
     """The figure's mask at a quarter of the size. keep: also keep pieces at least this share of the biggest (weapons).
-    tol: how far from the background colour still counts as background (repainted poses come back less flat)."""
+    tol: how far from the background colour still counts as background (repainted poses come back less flat).
+    exact: how close to it a pocket high up must be to go (a bow held up: the background between bow and string)."""
     a = np.asarray(img.resize((img.width // 4, img.height // 4), Image.BOX)).astype(np.int16)
     # (the painted backgrounds are flat: 99 in 100 border pixels lie within 14 of their colour)
     bg, ref = flood(a, tol)
@@ -63,7 +64,7 @@ def mask(img, keep=None, tol=22):
     for _, _, k in hf:
         pocket = hl == k
         # (up there, only a pocket that is the background colour almost exactly: a gap between a bow and an arm)
-        if pocket.sum() >= 12 and (np.where(pocket)[0].mean() > head or dd[pocket].mean() <= 12):
+        if pocket.sum() >= 12 and (np.where(pocket)[0].mean() > head or dd[pocket].mean() <= exact):
             m &= ~pocket
     # a pixel off the edge, where the background bleeds into the outline
     return m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
@@ -73,11 +74,11 @@ def soft(img, m):
     return Image.fromarray((m * 255).astype(np.uint8)).resize(img.size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(1.5))
 
 
-def cut(img, H, MAXW, tol=22):
+def cut(img, H, MAXW, tol=22, exact=12):
     """Cropped to the figure and shrunk to fit H tall and MAXW wide (map sprites, battle figures). tol: as in mask (a
     background that brightens into a glow round the figure needs more)."""
     img = img.convert('RGB')
-    m = mask(img, tol=tol)
+    m = mask(img, tol=tol, exact=exact)
     if m is None:
         return None
     sm = soft(img, m)

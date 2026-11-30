@@ -135,8 +135,10 @@ def paint_fights(cast):
 from ai_keycut import painted_right
 
 
-# paintings whose background brightens into a glow round the figure: a looser cut, or a ring of it stays
-LOOSE = {'jiao': 70}
+# paintings whose background brightens into a glow round the figure, or (the upright repaints on a skeleton) comes
+# back less flat: a looser cut, or a ring of it stays; and how near the background a pocket high up must be to go
+# (the background between a bow and its string)
+LOOSE = {'jiao': (70, 12), 'g_archer': (48, 30), 'g_sniper': (48, 30), 'g_shaman': (48, 12), 'g_mage': (48, 12), 'g_monk': (48, 12)}
 
 
 def cut_fight(k, ride):
@@ -144,7 +146,7 @@ def cut_fight(k, ride):
     if not os.path.exists(src):
         return
     # the sprite cut (ai_keycut, which tells pink background from skin), at battle size
-    im = ai_keycut.cut(Image.open(src), *((300, 420) if ride else (250, 220)), tol=LOOSE.get(k, 22))
+    im = ai_keycut.cut(Image.open(src), *((300, 420) if ride else (250, 220)), *LOOSE.get(k, (22, 12)))
     if im is None:
         print('cut failed', k); return
     (im if k in painted_right('fight') else im.transpose(Image.FLIP_LEFT_RIGHT)).save(os.path.join(OUT, 'fight', f'{k}.webp'), quality=86, method=6)

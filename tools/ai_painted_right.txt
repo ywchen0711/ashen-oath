@@ -8,7 +8,6 @@ xingyan
 rando
 situ
 lia
-g_shaman
 g_sage
 g_druid
 g_bishop
