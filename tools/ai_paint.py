@@ -22,7 +22,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
 # side views that came out looking right (checked by eye at full size): left unflipped
-PAINTED_RIGHT = set()
+PAINTED_RIGHT = ai_keycut.painted_right('side')
 
 
 def who(c, chibi):

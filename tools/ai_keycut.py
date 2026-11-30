@@ -6,6 +6,7 @@ which way its colour leans as well as by how near it is: the pink background beh
 skin in plain distance, yet pink leans blue (blue above green) while skin leans yellow (green above blue). Counting
 that lean three times over keeps faces from being cut away as background.
 """
+import os
 from collections import deque
 import numpy as np
 from PIL import Image, ImageFilter
@@ -114,3 +115,19 @@ def cut_frame(img, scale):
     out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 60, 2)).convert('RGBA')
     out.putalpha(sm.resize(size, Image.LANCZOS))
     return out
+
+
+# paintings that came out facing right although asked to face left (so the usual flip would turn them away from the
+# enemy): one id a line in tools/ai_painted_right.txt, under [fight] (battle figures) or [side] (map sprites' side view)
+def painted_right(part):
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ai_painted_right.txt')
+    if not os.path.exists(f):
+        return set()
+    out, cur = {}, None
+    for ln in open(f, encoding='utf-8').read().splitlines():
+        ln = ln.split('#')[0].strip()
+        if ln.startswith('['):
+            cur = ln.strip('[]')
+        elif ln and cur:
+            out.setdefault(cur, set()).add(ln)
+    return out.get(part, set())

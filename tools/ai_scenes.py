@@ -95,6 +95,15 @@ def core(c):
     return ', '.join(head + marks + rest), neg
 
 
+# how a weapon is held so that it points at the enemy (the figure faces left; it is flipped to face right in the game)
+USE = {
+    'holding book': 'holding an open book in front of the body, other hand thrust forward casting a spell, magic glowing at the fingertips',
+    'holding staff': 'holding a staff out in front with both hands, staff head pointing forward, casting light',
+    'holding bow': 'drawing a bow, bow arm stretched forward, arrow aimed forward',
+    'holding fan': 'holding a folding fan out in front, sweeping it forward, casting wind',
+}
+
+
 def paint_fights(cast):
     os.makedirs(os.path.join(ART, 'fight'), exist_ok=True); os.makedirs(os.path.join(OUT, 'fight'), exist_ok=True)
     todo = [k for k in cast if not os.path.exists(os.path.join(ART, 'fight', f'{k}.png'))]
@@ -106,17 +115,24 @@ def paint_fights(cast):
         bg = 'pink' if any(x in c['ctags'] for x in ('green', 'olive', 'teal')) else 'green'
         if ride:
             # the mount goes first, or it falls past CLIP's 77 tokens and the rider stands on foot
-            gear = [t for t in w.split(', ') if t.startswith(('riding', 'holding'))]
-            w = ', '.join(t for t in w.split(', ') if t not in gear)
+            gear = [USE.get(t, t) if t.startswith('holding') else t for t in w.split(', ') if t.startswith(('riding', 'holding'))]
+            w = ', '.join(t for t in w.split(', ') if not t.startswith(('riding', 'holding')))
             pr = f'{", ".join(gear)}, full body, from side, facing left, {bg} background, simple background, {w}, solo, masterpiece'
         else:
-            pr = f'full body, from side, profile, standing, battle stance, holding weapon, facing left, {bg} background, simple background, {w}, solo, masterpiece, high score'
+            # casters and archers: the book, staff or bow held out in front, the way they face (a figure holding its book
+            # behind its back, or a bow pointing away, casts or shoots backwards in battle)
+            act = next((v for k, v in USE.items() if k in w), 'standing, battle stance, holding weapon')
+            w = ', '.join(t for t in w.split(', ') if not any(k == t for k in USE))
+            pr = f'full body, from side, profile, facing left, {act}, {bg} background, simple background, {w}, solo, masterpiece, high score'
         # a lunge brings motion effects: the back leg comes out a faded afterimage, which the cut cannot keep
         img = ai_art.paint(P, pr, 1216 if ride else 832, 832 if ride else 1216, 11, False, 'chibi, shadow, afterimage, motion blur, motion lines, speed lines, transparent, fading, ' + neg)
         img.save(os.path.join(ART, 'fight', f'{k}.png'))
         print(f'fight {i + 1}/{len(todo)} {k} {time.time() - t0:.0f}s', flush=True)
     for k in cast:
         cut_fight(k, 'riding' in cast[k]['ctags'])
+
+
+from ai_keycut import painted_right
 
 
 def cut_fight(k, ride):
@@ -127,7 +143,7 @@ def cut_fight(k, ride):
     im = ai_keycut.cut(Image.open(src), *((300, 420) if ride else (250, 220)))
     if im is None:
         print('cut failed', k); return
-    im.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, 'fight', f'{k}.webp'), quality=86, method=6)
+    (im if k in painted_right('fight') else im.transpose(Image.FLIP_LEFT_RIGHT)).save(os.path.join(OUT, 'fight', f'{k}.webp'), quality=86, method=6)
 
 
 def main():

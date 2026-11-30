@@ -1,0 +1,20 @@
+# Paintings that came out facing right although the prompt asked for left. The cut normally flips every battle
+# figure and side-view sprite to face right; these are already facing right, so they are left as they are.
+[fight]
+baoji
+gram
+vyn
+xingyan
+rando
+situ
+lia
+g_shaman
+g_sage
+g_druid
+g_bishop
+g_saint
+g_archbishop
+g_strategist
+[side]
+baoji
+huoxiao
