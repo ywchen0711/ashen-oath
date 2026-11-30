@@ -110,6 +110,10 @@ def cut_frame(img, scale):
     if m is None:
         return None
     m = spill(img, np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize(img.size, Image.NEAREST)) > 0)
+    # nothing at the very edge of the frame (stray lines where the painting met the border)
+    e = 6
+    m[:e, :] = m[-e:, :] = False
+    m[:, :e] = m[:, -e:] = False
     sm = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))
     size = (round(img.width * scale), round(img.height * scale))
     out = img.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 60, 2)).convert('RGBA')

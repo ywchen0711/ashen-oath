@@ -61,7 +61,10 @@ def main():
     # the backdrops and battle figures (tools/ai_scenes.py) are single pictures, fetched as the game starts
     listing = lambda d: sorted(f[:-5] for f in os.listdir(os.path.join(OUT, d)) if f.endswith('.webp')) if os.path.isdir(os.path.join(OUT, d)) else []
     bgs, fights = listing('bg'), [k for k in listing('fight') if k not in bad]
-    poses = [k for k in listing('pose') if k.rsplit('_', 1)[0] not in bad]
+    # single pose frames that drifted from the person (tools/ai_pose_bad.txt): the bent figure plays that move instead
+    pbf = os.path.join(ROOT, 'tools', 'ai_pose_bad.txt')
+    pose_bad = set(open(pbf, encoding='utf-8').read().split()) if os.path.exists(pbf) else set()
+    poses = [k for k in listing('pose') if k.rsplit('_', 1)[0] not in bad and k not in pose_bad]
     with open(os.path.join(ROOT, 'js', 'ai_art.js'), 'w', encoding='utf-8') as f:
         f.write('// Made by tools/ai_pack.py from the AI-painted art: cells in assets/ai/. Do not edit by hand.\n')
         f.write(f'export const AI = {json.dumps(idx, separators=(",", ":"))};\n')
