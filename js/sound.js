@@ -5,8 +5,10 @@
 // critical, a miss, a level up.
 let ctx = null, master = null, musicGain = null, song = null, timer = 0, ON = true;
 // the recorded tracks, and the one playing (an <audio> element, faded in and out)
-const FILES = new Set(['title', 'story', 'tense', 'battle', 'battle2', 'boss', 'ending', 'sad', 'warm', 'heroic', 'victory', 'defeat']), MV = 0.55, ONCE = new Set(['ending', 'victory', 'defeat']);
+const FILES = new Set(['title', 'story', 'tense', 'battle', 'battle2', 'boss', 'ending', 'sad', 'warm', 'heroic', 'victory', 'defeat']), ONCE = new Set(['ending', 'victory', 'defeat']);
 let cur = null;
+// the volumes, 0..1 (set from the options): the music's <audio> level, and the effects' gain
+let MV = 0.55, FX = 0.5;
 const fade = (a, to, secs, done) => { const from = a.volume, n = Math.max(1, Math.round(secs * 20)); let k = 0; clearInterval(a._f); a._f = setInterval(() => { k++; a.volume = Math.max(0, Math.min(1, from + (to - from) * k / n)); if (k >= n) { clearInterval(a._f); if (done) done(); } }, 50); };
 function playFile(name) {
   if (cur && cur.name === name) { if (ON && cur.a.paused) cur.a.play().catch(() => {}); return true; }
@@ -28,9 +30,15 @@ const SONGS = {
 };
 export const sound = {
   get on() { return ON; },
+  // music and effects volumes, 0..1 each (the options' sliders); the music changes at once
+  setVolume(music, fx) {
+    MV = 0.8 * music; FX = 0.7 * fx;
+    if (master) master.gain.value = FX;
+    if (cur && !cur.a.paused) { clearInterval(cur.a._f); cur.a.volume = MV; }
+  },
   // off: the music pauses (and picks up again when turned back on)
   set on(v) { ON = v; if (cur) { if (v) { cur.a.play().catch(() => {}); fade(cur.a, MV, 0.6); } else cur.a.pause(); } },
-  init() { if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; } try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination); musicGain = ctx.createGain(); musicGain.gain.value = 0.22; musicGain.connect(master); if (song) this.music(song, true); },
+  init() { if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; } try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } master = ctx.createGain(); master.gain.value = FX; master.connect(ctx.destination); musicGain = ctx.createGain(); musicGain.gain.value = 0.22; musicGain.connect(master); if (song) this.music(song, true); },
   music(name, force) {
     if (song === name && !force && (!cur || !cur.a.paused || !ON)) return; song = name; clearInterval(timer);
     if (FILES.has(name)) { playFile(name); return; }

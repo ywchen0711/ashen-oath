@@ -1,7 +1,7 @@
 // Ashen Oath: the whole game. The title, saving, the chapters in order (card, story, preparation, battle, what
 // follows), the player's turn (pick a unit, move, act), the enemy's turn, support conversations, the ending.
 import { MapView } from './view.js';
-import { UI, el, esc, wait } from './ui.js?v=2';
+import { UI, el, esc, wait } from './ui.js?v=3';
 import { BattleFX } from './battlefx.js';
 import { Battle } from './engine.js';
 import { CHAPTERS } from './data/story.js';
@@ -13,7 +13,7 @@ import { ITEMS } from './data/items.js';
 import { terrainAt } from './data/terrain.js';
 import { recruit, equipped, weapons, staves, rangeOf, canUse, canPromote, promote, setUid, distance, hasSkill, cls, equip } from './rules.js';
 import { portrait } from './portraits.js';
-import { journal } from './journal.js';
+import { journal, SYNOPSIS } from './journal.js';
 import { sound } from './sound.js';
 import { aiArt } from './aiart.js';
 
@@ -39,8 +39,20 @@ ui.onLine = (ln, queue) => {
   if (m !== moodNow && lineNo - moodLine >= 8) { moodNow = m; moodLine = lineNo; sound.music(m); }
 };
 let S = null, B = null, cloud = null, opt = loadOpt();
-function loadOpt() { try { return { anim: true, speed: 1, art: 'ai', ...JSON.parse(localStorage.getItem('ashenoath.opt') || '{}') }; } catch (e) { return { anim: true, speed: 1 }; } }
+function loadOpt() { try { return { anim: true, speed: 1, art: 'ai', music: 70, sfx: 70, ...JSON.parse(localStorage.getItem('ashenoath.opt') || '{}') }; } catch (e) { return { anim: true, speed: 1 }; } }
 const saveOpt = () => { try { localStorage.setItem('ashenoath.opt', JSON.stringify(opt)); } catch (e) { /* */ } };
+sound.setVolume((opt.music ?? 70) / 100, (opt.sfx ?? 70) / 100);
+// the volume sliders: music and effects, heard as they move
+function volumePanel() {
+  return new Promise((done) => {
+    const p = el('div', 'vol'); p.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#1c1a2a;border:2px solid #c8a860;border-radius:10px;padding:18px 24px;color:#f0e8d0;min-width:300px;font-size:18px';
+    const row = (k, label) => `<label style="display:block;margin:10px 0">${label}<span style="float:right" id="v_${k}">${opt[k] ?? 70}%</span><input type="range" min="0" max="100" step="5" value="${opt[k] ?? 70}" data-k="${k}" style="width:100%;margin-top:6px"></label>`;
+    p.innerHTML = `<b>音量</b>${row('music', '音樂')}${row('sfx', '音效')}<div style="text-align:center;margin-top:12px"><button style="font-size:18px;padding:6px 22px">確定</button></div>`;
+    ui.root.appendChild(p);
+    p.querySelectorAll('input').forEach((r) => r.oninput = () => { opt[r.dataset.k] = +r.value; p.querySelector('#v_' + r.dataset.k).textContent = r.value + '%'; sound.setVolume(opt.music / 100, opt.sfx / 100); if (r.dataset.k === 'sfx') sound.play('tick'); });
+    p.querySelector('button').onclick = () => { saveOpt(); p.remove(); done(); };
+  });
+}
 // ---------------------------------------------------------------- saves
 const fresh = (mode) => ({ v: 1, mode, ch: 0, army: [], convoy: [], gold: 0, supports: {}, supportPts: {}, seenSup: {}, flags: {}, dead: [], time: 0, seed: Math.floor(Math.random() * 1e9), slot: 0 });
 const strip = (u) => { const { x, y, ax, ay, anim, bump, flash, from, moved, acted, rescuing, rescuedBy, look, status, torch, miracleUsed, flip, warpPending, talkMark, dead, left, _wid, quoted, off, ...keep } = u; return keep; };
@@ -72,8 +84,15 @@ async function slotMenu(head, loadOnly) {
   if (slots.suspend && loadOnly) items.unshift({ id: 'suspend', label: '中斷的戰鬥', hint: slots.suspend.chName });
   return ui.menu(items, innerWidth / 2 - 180, innerHeight / 2 - 120, head);
 }
-async function loadMenu() { const n = await slotMenu('讀取', true); if (n == null) return title(); const data = readSlots()[n]; if (!data) return title(); load(data); if (n === 'suspend') return resumeSuspend(data); await play(); }
-async function options() { const r = await ui.menu([{ id: 'anim', label: `戰鬥動畫：${opt.anim ? '開' : '關'}` }, { id: 'speed', label: `敵方速度：${['', '一般', '快', '最快'][opt.speed]}` }, { id: 'snd', label: `聲音：${sound.on ? '開' : '關'}` }, { id: 'art', label: `畫風：${opt.art === 'drawn' ? '原版手繪' : 'AI 繪製'}` }, { id: 'back', label: '返回' }], innerWidth / 2 - 150, innerHeight / 2 - 100, '設定'); if (r === 'anim') opt.anim = !opt.anim; if (r === 'speed') opt.speed = opt.speed % 3 + 1; if (r === 'snd') sound.on = !sound.on; if (r === 'art') { opt.art = opt.art === 'drawn' ? 'ai' : 'drawn'; aiArt.on = opt.art !== 'drawn'; } saveOpt(); if (r && r !== 'back') return options(); }
+async function loadMenu() { const n = await slotMenu('讀取', true); if (n == null) return title(); const data = readSlots()[n]; if (!data) return title(); load(data); if (n === 'suspend') return resumeSuspend(data); await recap(); await play(); }
+// back to a saved game: the story so far (the last two chapters), told over the last chapter's scene
+async function recap() {
+  const past = CHAPTERS.slice(Math.max(0, S.ch - 2), S.ch).filter((ch) => SYNOPSIS[ch.id]);
+  if (!past.length) return;
+  const last = past[past.length - 1];
+  await ui.say([['-', '【前情提要】'], ...past.map((ch) => ['-', `${ch.no}「${ch.title}」——${SYNOPSIS[ch.id]}`]), ['-', '（人物介紹與完整的劇情大綱，在出擊準備畫面的「劇情與人物」裡。）']], { bg: last.bg || 'black' });
+}
+async function options() { const r = await ui.menu([{ id: 'anim', label: `戰鬥動畫：${opt.anim ? '開' : '關'}` }, { id: 'speed', label: `敵方速度：${['', '一般', '快', '最快'][opt.speed]}` }, { id: 'snd', label: `聲音：${sound.on ? '開' : '關'}` }, { id: 'vol', label: `音量：音樂 ${opt.music ?? 70}%・音效 ${opt.sfx ?? 70}%` }, { id: 'art', label: `畫風：${opt.art === 'drawn' ? '原版手繪' : 'AI 繪製'}` }, { id: 'back', label: '返回' }], innerWidth / 2 - 150, innerHeight / 2 - 100, '設定'); if (r === 'anim') opt.anim = !opt.anim; if (r === 'speed') opt.speed = opt.speed % 3 + 1; if (r === 'snd') sound.on = !sound.on; if (r === 'vol') { sound.init(); await volumePanel(); } if (r === 'art') { opt.art = opt.art === 'drawn' ? 'ai' : 'drawn'; aiArt.on = opt.art !== 'drawn'; } saveOpt(); if (r && r !== 'back') return options(); }
 // ---------------------------------------------------------------- the chapters
 async function play() {
   ui.flags = S.flags;
@@ -124,7 +143,7 @@ async function prep(ch) {
   for (;;) {
     const p = el('div', 'prep'); ui.root.appendChild(p);
     const sup = availableSupports();
-    p.innerHTML = `<div class="ph"><b>${esc(ch.no)}　${esc(ch.title)}</b><span>出擊 <em id="pc">${pick.length}</em> / ${slots}</span><span class="gold">💰 ${S.gold}</span></div><div class="pgoal">勝利條件：${esc(ch.goal.text)}</div><div class="plist"></div><div class="pbtns"><button data-a="start" class="hot">開始戰鬥</button><button data-a="items">道具與倉庫</button>${ch.shop ? '<button data-a="shop">商店</button>' : ''}<button data-a="sup">支援對話${sup.length ? ` <em>${sup.length}</em>` : ''}</button><button data-a="log">紀錄</button><button data-a="save">存檔</button><button data-a="title">標題</button></div>`;
+    p.innerHTML = `<div class="ph"><b>${esc(ch.no)}　${esc(ch.title)}</b><span>出擊 <em id="pc">${pick.length}</em> / ${slots}</span><span class="gold">💰 ${S.gold}</span></div><div class="pgoal">勝利條件：${esc(ch.goal.text)}</div><div class="plist"></div><div class="pbtns"><button data-a="start" class="hot">開始戰鬥</button><button data-a="items">道具與倉庫</button>${ch.shop ? '<button data-a="shop">商店</button>' : ''}<button data-a="sup">支援對話${sup.length ? ` <em>${sup.length}</em>` : ''}</button><button data-a="log">劇情與人物</button><button data-a="save">存檔</button><button data-a="title">標題</button></div>`;
     const list = p.querySelector('.plist');
     for (const u of avail) { const c = CAST[u.id], d = el('button', 'pu' + (pick.includes(u.uid) ? ' on' : '') + (forced.has(u.id) ? ' lock' : '')); d.innerHTML = `<div class="pp"></div><b>${esc(u.name)}</b><small>${esc(CLASSES[u.cls].name)} Lv${u.lv}</small>`; if (c) d.querySelector('.pp').appendChild(portrait(c.p, '平', 72)); d.onclick = () => { if (forced.has(u.id)) return; if (pick.includes(u.uid)) pick = pick.filter((x) => x !== u.uid); else if (pick.length < slots) pick.push(u.uid); d.classList.toggle('on', pick.includes(u.uid)); p.querySelector('#pc').textContent = pick.length; }; d.oncontextmenu = (e) => { e.preventDefault(); ui.sheet(u); }; list.appendChild(d); }
     const a = await new Promise((r) => p.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => r(b.dataset.a)));
@@ -283,7 +302,7 @@ function playerPhase() {
     let targetPick = null, targetCancel = null;
     const trade = async (u, t) => { for (;;) { const r = await ui.menu([...u.items.map((i, k) => ({ id: 'a' + k, label: `${u.name}：${ITEMS[i.id].name}` })), ...t.items.map((i, k) => ({ id: 'b' + k, label: `${t.name}：${ITEMS[i.id].name}` })), { id: null, label: '完成' }], innerWidth / 2 - 150, 80, '交換（選一件給對方）'); if (r == null) return; const from = r[0] === 'a' ? u : t, to = from === u ? t : u, k = +r.slice(1); if (to.items.length >= 5) { await ui.note('對方拿不下了'); continue; } to.items.push(from.items.splice(k, 1)[0]); } };
     const itemMenu = async (u) => { const r = await ui.menu([...u.items.map((i, k) => ({ id: k, label: `${ITEMS[i.id].name} ${i.uses}/${ITEMS[i.id].uses}${equipped(u) === i ? '　E' : ''}` })), { id: null, label: '返回' }], innerWidth / 2 - 140, 100, '道具'); if (r == null) return; const it = u.items[r], d = ITEMS[it.id]; const a = await ui.menu([{ id: 'eq', label: '裝備', off: !(d.kind === 'weapon' && canUse(u, it.id)) }, { id: 'use', label: '使用', off: !(d.use === 'heal' && u.hp < u.stats.hp || d.use === 'boost' || d.use === 'torch' || d.use === 'gold') }, { id: 'drop', label: '丟棄' }, { id: null, label: '返回' }], innerWidth / 2 - 100, 140, d.name); if (a === 'eq') equip(u, it); if (a === 'use') { const msg = B.useItem(u, it); sound.play('heal'); await ui.note(msg); return 'acted'; } if (a === 'drop' && await ui.confirm(`丟掉「${d.name}」？`)) u.items.splice(r, 1); };
-    const mapMenu = async () => { const r = await ui.menu([{ id: 'end', label: '結束回合' }, { id: 'units', label: '全員資訊' }, { id: 'log', label: '紀錄' }, { id: 'danger', label: `危險範圍：${view.dangerOn ? '開' : '關'}` }, { id: 'goal', label: '勝利條件' }, { id: 'opt', label: '設定' }, { id: 'title', label: '中斷並回到標題' }], innerWidth / 2 - 120, innerHeight / 2 - 120); if (r === 'end') { if (B.side('player').some((u) => !u.acted) && !(await ui.confirm('還有人沒行動，要結束回合嗎？'))) return; for (const u of B.side('player')) B.wait(u); return end(); } if (r === 'danger') { view.dangerOn = !view.dangerOn; view.over = sets(); } if (r === 'goal') await ui.say([['-', `勝利條件：${B.goal.text}`], ['-', `敗北條件：${B.ch.loseText || '主角倒下'}`]]); if (r === 'units') await roster(); if (r === 'log') await journal(ui, S, el); if (r === 'opt') await options(); if (r === 'title') { if (await ui.confirm('中斷戰鬥並回到標題？（下次可從這回合開始繼續）')) { suspend(); cleanup(); stopLoop(); title(); } } };
+    const mapMenu = async () => { const r = await ui.menu([{ id: 'end', label: '結束回合' }, { id: 'units', label: '全員資訊' }, { id: 'log', label: '劇情與人物' }, { id: 'danger', label: `危險範圍：${view.dangerOn ? '開' : '關'}` }, { id: 'goal', label: '勝利條件' }, { id: 'opt', label: '設定' }, { id: 'title', label: '中斷並回到標題' }], innerWidth / 2 - 120, innerHeight / 2 - 120); if (r === 'end') { if (B.side('player').some((u) => !u.acted) && !(await ui.confirm('還有人沒行動，要結束回合嗎？'))) return; for (const u of B.side('player')) B.wait(u); return end(); } if (r === 'danger') { view.dangerOn = !view.dangerOn; view.over = sets(); } if (r === 'goal') await ui.say([['-', `勝利條件：${B.goal.text}`], ['-', `敗北條件：${B.ch.loseText || '主角倒下'}`]]); if (r === 'units') await roster(); if (r === 'log') await journal(ui, S, el); if (r === 'opt') await options(); if (r === 'title') { if (await ui.confirm('中斷戰鬥並回到標題？（下次可從這回合開始繼續）')) { suspend(); cleanup(); stopLoop(); title(); } } };
     const roster = async () => { const t = await ui.roster(B, (u) => !B.ch.fog || (view.vision && view.vision.has(u.y * F.W + u.x))); if (t) { view.cursor = { x: t.x, y: t.y }; view.follow(t.x, t.y); hover(); } };
     const danger = () => { const s = new Set(); for (const u of B.side('enemy')) for (const k of F.threat(u, B.alive).hits) s.add(k); return s; };
     // clicking a square
