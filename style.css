@@ -123,3 +123,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .js p { margin: 6px 0 0; line-height: 1.75; font-size: 15px; } .js.now { background: rgba(255, 240, 180, .05); }
 .jr { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid rgba(232, 216, 160, .15); } .jr b { color: #e8c870; } .jr .sp { flex: 1; }
 .jr button { border: 2px solid var(--edge); background: rgba(0, 0, 0, .25); color: #f4ecd8; border-radius: 8px; padding: 4px 12px; font-weight: 700; font-size: 14px; cursor: pointer; } .jr button:hover { background: #2a4ab0; } .jnone { opacity: .7; }
+.jc .jp { margin: 6px 0 0; font-size: 13px; line-height: 1.55; opacity: .92; border-top: 1px dashed rgba(232, 216, 160, .18); padding-top: 5px; }
