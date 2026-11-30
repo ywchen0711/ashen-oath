@@ -72,7 +72,8 @@ export class BattleFX {
   async play(B, att, def, res, opts = {}) {
     const cv = this.cv, g = this.g, dpr = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cv.hidden = false;
     att._wid = res.wA; def._wid = res.wB;
-    const W = innerWidth, Hh = innerHeight, S = Math.min(W / 960, Hh / 600), right = att.side === 'player' || (def.side !== 'player' && att.side === 'ally') ? att : def, left = right === att ? def : att;
+    // each fights on the side of the screen it stands on the map (one above the other: the player on the right)
+    const W = innerWidth, Hh = innerHeight, S = Math.min(W / 960, Hh / 600), right = att.x !== def.x ? (att.x > def.x ? att : def) : att.side === 'player' || (def.side !== 'player' && att.side === 'ally') ? att : def, left = right === att ? def : att;
     const ter = terrainAt(B.F.tile(def.x, def.y)), [skyC, groundC] = GROUND[ter.name] || ['#8ac0e8', '#7ab050'], scene = ARENA[ter.name] || (ter.indoor && B.ch && B.ch.bg) || (ter.indoor ? 'palace' : 'hills'), bd = backdrop(scene), floorC = FLOOR[scene] || (ter.indoor ? '#7a7068' : groundC);
     let slashes = [];
     const st = { [att.uid]: { hp: res.hp0A ?? null }, [def.uid]: {} };

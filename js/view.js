@@ -51,6 +51,8 @@ export class MapView {
     for (const u of list) {
       this.look(u); let x = u.x, y = u.y, face = 'down', frame = Math.floor(t * 3 + u.uid * 0.7) % 3;
       if (u.anim) { const A = u.anim; A.t += dt * 9; const i = Math.min(A.path.length - 1, Math.floor(A.t)), j = Math.min(A.path.length - 1, i + 1), k = A.t - i, [x0, y0] = A.path[i], [x1, y1] = A.path[j]; x = x0 + (x1 - x0) * k; y = y0 + (y1 - y0) * k; face = x1 !== x0 ? 'side' : y1 < y0 ? 'up' : 'down'; frame = Math.floor(A.t * 2) % 4; u.flip = x1 < x0; if (A.t >= A.path.length - 1) { u.anim = null; A.done(); } }
+      // trading blows: turned to face the other one
+      if (u.turn) { face = 'side'; u.flip = u.turn < 0; }
       if (u.bump) { u.bump.t += dt * 6; const k = Math.sin(Math.min(1, u.bump.t) * Math.PI) * 0.35; x += u.bump.dx * k; y += u.bump.dy * k; if (u.bump.t >= 1) u.bump = null; }
       u.ay = y; const gray = u.side === 'player' && u.acted && B.phase === 'player';
       // the painted figure (aiart.js) a little taller than its tile, bobbing as it breathes or walks; else the pixel sprite

@@ -15,6 +15,9 @@ g_bishop
 g_saint
 g_archbishop
 g_strategist
+bertrand
+g_wyvern
+g_wyvernlord
 [side]
 baoji
 huoxiao
