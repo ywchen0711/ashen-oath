@@ -1,6 +1,8 @@
 # 灰燼誓約 · Ashen Oath
 
-A story-heavy tactics RPG in the spirit of the GBA Fire Emblem games. It runs in the browser with no build step and no assets: every sprite, portrait, backdrop and piece of music is drawn or synthesized in code.
+A story-heavy tactics RPG in the spirit of the GBA Fire Emblem games. It runs in the browser with no build step. The original look is drawn in code; the AI-painted art (portraits, sprites, backdrops, battle figures, map things) comes from a local Animagine XL pipeline (`tools/ai_*.py`), and the drawn style can still be chosen in the options.
+
+Music: the game's own score (`tools/music.py`) played by a recorded chamber orchestra with `tools/orch.py` (Longmen Tactics' renderer) into `assets/music`. Instrument samples: VS Chamber Orchestra Community Edition (VSCO-2 CE) by Versilian Studios, CC0 1.0 (https://github.com/sgossner/VSCO-2-CE).
 
 **Play:** https://ywchen0711.github.io/ashen-oath/
 

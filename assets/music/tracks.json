@@ -1,0 +1,44 @@
+{
+ "title": {
+  "zh": "灰燼誓約",
+  "en": "The Ashen Oath",
+  "loop": true,
+  "dur": 76.8
+ },
+ "story": {
+  "zh": "灰下的低語",
+  "en": "Whispers under the Ash",
+  "loop": true,
+  "dur": 91.429
+ },
+ "tense": {
+  "zh": "囚號",
+  "en": "The Prisoner's Number",
+  "loop": true,
+  "dur": 43.636
+ },
+ "battle": {
+  "zh": "破曉鐵蹄",
+  "en": "Iron Hooves at Daybreak",
+  "loop": true,
+  "dur": 45.714
+ },
+ "battle2": {
+  "zh": "灰燼之風",
+  "en": "The Wind that Carries the Ash",
+  "loop": true,
+  "dur": 48.0
+ },
+ "boss": {
+  "zh": "誓約之主",
+  "en": "The Lord of the Oath",
+  "loop": true,
+  "dur": 53.333
+ },
+ "ending": {
+  "zh": "餘燼之後",
+  "en": "After the Embers",
+  "loop": false,
+  "dur": 156.894
+ }
+}

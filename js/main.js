@@ -65,7 +65,8 @@ async function play() {
 const has = (id) => S.army.some((u) => u.id === id) || S.dead.includes(id);
 function joinArmy(id) { if (has(id)) return null; const u = recruit(id); S.army.push(u); return u; }
 async function chapter(ch, resume) {
-  sound.music(ch.music || 'story');
+  // the darker places get the tense theme
+  sound.music(ch.music || (['prison', 'ember', 'tomb', 'marsh', 'barricade'].includes(ch.bg) ? 'tense' : 'story'));
   if (!resume) {
     await ui.card(ch.no, ch.title, ch.sub);
     for (const id of ch.joinBefore || []) joinArmy(id);
@@ -178,7 +179,7 @@ async function battle(ch, chosen, resume) {
   $('map').hidden = false; ui.clear();
   if (resume) { B = resume; B.ui = adapter; }
   else { B = new Battle(ch, S.army, { ui: adapter, mode: S.mode, seed: S.seed + S.ch * 101, flags: S.flags, supports: S.supports, supportPts: S.supportPts }); B.deploy(chosen); }
-  view.setBattle(B); refreshHud(); sound.music(ch.battleMusic || 'battle');
+  view.setBattle(B); refreshHud(); sound.music(ch.battleMusic || (S.ch % 2 ? 'battle2' : 'battle'));
   loop();
   if (!resume) { if (ch.mapIntro) await ui.say(ch.mapIntro); }
   for (;;) {
