@@ -2,7 +2,7 @@
 
     C:/sdenv/Scripts/python tools/ai_pack.py
         assets/ai/portraits.webp   256 x 256 busts, 12 to a row (and the expressions, tools/ai_faces.py)
-        assets/ai/chibi.png        the map sprites, 80 x 90 cells of front, side, back, 6 people to a row
+        assets/ai/chibi.png        the map sprites, 150 x 90 cells of front, side, back, 6 people to a row
         js/ai_art.js               { id: { p: [x, y], e: { smile: [x, y], ... }, c: [x, y] } }
 
 People listed in tools/ai_bad.txt (a painting that failed, waiting for a redraw) are left out: they keep the drawn art.
@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUT = os.path.join(ROOT, 'art', 'cut')
 OUT = os.path.join(ROOT, 'assets', 'ai')
-P, PCOLS, CW, CH, SCOLS = 256, 12, 80, 90, 6
+P, PCOLS, CW, CH, SCOLS = 256, 12, 150, 90, 6
 EXPR = ('smile', 'angry', 'sad', 'surprise')
 
 

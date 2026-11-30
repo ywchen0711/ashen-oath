@@ -1,12 +1,12 @@
 // The AI-painted art (tools/ai_paint.py, packed by tools/ai_pack.py): a portrait per person, and a map sprite seen
 // from the front, the side and behind. The rank and file use the plain soldier of their class (g_<look>). Anyone
 // not painted, or the drawn style chosen in the options, falls back to the art drawn in code.
-import { AI, AI_BG, AI_FIGHT, AI_V, AI_PROPS } from './ai_art.js?v=7';
+import { AI, AI_BG, AI_FIGHT, AI_V, AI_PROPS } from './ai_art.js?v=8';
 import { paintMap } from './tiles.js';
 import { CAST } from './data/cast.js';
 import { CLASSES } from './data/classes.js';
 
-const PS = 256, CW = 80, CH = 90;
+const PS = 256, CW = 150, CH = 90;
 let PORT = null, CHIBI = null, PROPS = null, ON = true;
 const BGI = new Map(), FIG = new Map();
 export const aiArt = {

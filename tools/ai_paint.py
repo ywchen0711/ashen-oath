@@ -23,6 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
 # side views that came out looking right (checked by eye at full size): left unflipped
 PAINTED_RIGHT = ai_keycut.painted_right('side')
+# sprites as tall as ai_chibi.H whatever their width (a spear, wings or a mount held out sideways): the cells are 150 wide
+MAXW = 150
 
 
 def who(c, chibi):
@@ -56,7 +58,10 @@ def cut_chibi(k, seed=11):
             continue
         try:
             # (ai_keycut: the pink background behind people in green is told apart from skin)
-            im = ai_keycut.cut(Image.open(src), ai_chibi.H, ai_chibi.MAXW)
+            im = ai_keycut.cut(Image.open(src), ai_chibi.H, MAXW)
+            # a pale grey-green background close to the figure's colours swallows it all: cut tighter
+            if im and not im.getchannel('A').getbbox():
+                im = ai_keycut.cut(Image.open(src), ai_chibi.H, MAXW, 12)
         except OSError:
             os.remove(src)
             continue
