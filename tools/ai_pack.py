@@ -45,6 +45,19 @@ def main():
             sheet.alpha_composite(im, (x + j * CW + (CW - im.width) // 2, y + CH - 1 - im.height))
         idx.setdefault(k, {})['c'] = [x, y]
     sheet.save(os.path.join(OUT, 'chibi.png'), optimize=True)
+    # the things on the battle maps (tools/ai_props.py), packed in rows of up to 2048 pixels
+    props, pdir = {}, os.path.join(ROOT, 'art', 'props_cut')
+    pf = sorted(f for f in os.listdir(pdir) if f.endswith('.png')) if os.path.isdir(pdir) else []
+    if pf:
+        ims = [(f.rsplit('_', 1)[0], Image.open(os.path.join(pdir, f)).convert('RGBA')) for f in pf]
+        x = y = rh = 0; place = []
+        for k, im in ims:
+            if x + im.width > 2048: x, y, rh = 0, y + rh, 0
+            place.append((k, im, x, y)); x += im.width; rh = max(rh, im.height)
+        sheet = Image.new('RGBA', (2048, y + rh))
+        for k, im, px, py in place:
+            sheet.alpha_composite(im, (px, py)); props.setdefault(k, []).append([px, py, im.width, im.height])
+        sheet.save(os.path.join(OUT, 'props.png'), optimize=True)
     # the backdrops and battle figures (tools/ai_scenes.py) are single pictures, fetched as the game starts
     listing = lambda d: sorted(f[:-5] for f in os.listdir(os.path.join(OUT, d)) if f.endswith('.webp')) if os.path.isdir(os.path.join(OUT, d)) else []
     bgs, fights = listing('bg'), [k for k in listing('fight') if k not in bad]
@@ -54,7 +67,8 @@ def main():
         # a new number each pack, so browsers fetch the new atlases instead of the cached ones
         f.write(f'export const AI_V = {int(time.time())};\n')
         f.write(f'export const AI_BG = {json.dumps(bgs)};\nexport const AI_FIGHT = {json.dumps(fights)};\n')
-    print(len(bgs), 'backdrops,', len(fights), 'battle figures')
+        f.write(f'export const AI_PROPS = {json.dumps(props, separators=(",", ":")) if props else "null"};\n')
+    print(len(bgs), 'backdrops,', len(fights), 'battle figures,', sum(map(len, props.values())), 'map things')
     print(len(por), 'portraits,', len(cells) - len(por), 'expressions,', len(chi), 'map sprites')
 
 

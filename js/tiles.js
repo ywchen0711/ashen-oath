@@ -12,13 +12,14 @@ const PAL = {
 // a tiny deterministic noise per square
 const hash = (x, y, k = 0) => { let h = (x * 374761393 + y * 668265263 + k * 1442695041) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-export function paintMap(F, fog) {
+// bare: letters whose things are painted over the map by aiart.js (only their ground is drawn here)
+export function paintMap(F, fog, bare) {
   const c = document.createElement('canvas'); c.width = F.W * 16; c.height = F.H * 16; const g = c.getContext('2d');
-  for (let y = 0; y < F.H; y++) for (let x = 0; x < F.W; x++) paintTile(g, F, x, y);
+  for (let y = 0; y < F.H; y++) for (let x = 0; x < F.W; x++) paintTile(g, F, x, y, bare);
   return c;
 }
 const isWater = (ch) => 'wr~'.includes(ch), isWall = (ch) => '#WDG'.includes(ch), isRoad = (ch) => 'Rbl'.includes(ch);
-export function paintTile(g, F, x, y) {
+export function paintTile(g, F, x, y, bare) {
   const ch = F.tile(x, y), ox = x * 16, oy = y * 16, P = (px, py, w, h, col) => { g.fillStyle = col; g.fillRect(ox + px, oy + py, w, h); }, n = (k) => hash(x, y, k);
   const grass = () => { P(0, 0, 16, 16, PAL.grass[0]); for (let k = 0; k < 10; k++) P(Math.floor(n(k) * 15), Math.floor(n(k + 20) * 15), 1, 1, PAL.grass[k % 3 + 1]); for (let k = 0; k < 3; k++) { const tx = Math.floor(n(k + 30) * 13) + 1, ty = Math.floor(n(k + 33) * 12) + 2; P(tx, ty, 1, 2, '#5a8a34'); P(tx + 2, ty, 1, 2, '#5a8a34'); P(tx + 1, ty + 1, 1, 2, '#4e7e2e'); P(tx + 1, ty - 1, 1, 1, PAL.grass[3]); } if (n(97) < 0.5) P(Math.floor(n(44) * 12) + 2, Math.floor(n(45) * 12) + 2, 2, 1, '#a8dc7a'); if (n(99) < 0.3) { P(Math.floor(n(41) * 12) + 2, Math.floor(n(42) * 12) + 2, 1, 1, ['#f0e060', '#f0a0c0', '#ffffff'][Math.floor(n(43) * 3)]); } };
   const snowG = () => { P(0, 0, 16, 16, PAL.snow[0]); for (let k = 0; k < 8; k++) P(Math.floor(n(k) * 15), Math.floor(n(k + 20) * 15), 2, 1, PAL.snow[1 + k % 2]); };
@@ -27,6 +28,7 @@ export function paintTile(g, F, x, y) {
   const sandG = () => { P(0, 0, 16, 16, PAL.sand[0]); for (let k = 0; k < 6; k++) P(Math.floor(n(k) * 14), Math.floor(n(k + 7) * 15), 3, 1, PAL.sand[1]); P(Math.floor(n(50) * 10), Math.floor(n(51) * 12), 4, 1, PAL.sand[2]); };
   const tree = (cx, cy, s = 1, pal = PAL.tree) => { g.fillStyle = 'rgba(20,40,10,0.32)'; g.beginPath(); g.ellipse(ox + cx + 1, oy + cy + 5, 5.5, 2, 0, 0, 7); g.fill(); P(cx - 1, cy + 2, 2, 3, PAL.trunk); P(cx, cy + 2, 1, 3, '#4a3018'); P(cx - 5, cy - 2, 1, 4, pal[3]); P(cx + 4, cy - 2, 1, 4, pal[3]); P(cx - 4, cy - 4, 1, 2, pal[3]); P(cx + 3, cy - 4, 1, 2, pal[3]); P(cx - 3, cy - 6, 6, 1, pal[3]); P(cx - 4, cy + 3, 8, 1, pal[3]); P(cx - 4, cy - 3, 8, 6, pal[1]); P(cx - 3, cy - 5, 6, 2, pal[1]); P(cx - 3, cy + 3, 6, 1, pal[0]); P(cx - 4, cy + 1, 8, 2, pal[0]); P(cx - 2, cy - 4, 3, 2, pal[2]); P(cx - 3, cy - 2, 1, 1, pal[2]); P(cx + 3, cy - 2, 1, 3, pal[0]); P(cx - 2, cy - 5, 2, 1, pal[2]); P(cx - 3, cy - 3, 1, 1, '#8ad070'); P(cx - 1, cy - 4, 1, 1, '#a8e488'); P(cx + 1, cy + 1, 2, 1, pal[3]); P(cx + 2, cy - 1, 1, 1, pal[0]); };
   const mountain = (pal) => { g.fillStyle = 'rgba(30,20,10,0.25)'; g.beginPath(); g.ellipse(ox + 9, oy + 14.5, 8, 2, 0, 0, 7); g.fill(); for (let r = 0; r < 12; r++) { const w = Math.floor(r * 0.75) + 1; P(8 - w, 3 + r, w, 1, pal[0]); P(8, 3 + r, w, 1, pal[1]); } P(7, 3, 2, 1, pal[2]); P(6, 4, 2, 1, pal[2]); P(5, 6, 1, 2, pal[2]); P(10, 8, 2, 1, pal[3] || pal[1]); P(3, 13, 2, 1, pal[3] || pal[1]); P(9, 5, 1, 3, pal[3] || pal[1]); P(11, 11, 2, 1, pal[3] || pal[1]); P(4, 10, 1, 1, pal[2]); P(6, 12, 2, 1, pal[2]); P(13, 14, 2, 1, pal[1]); P(1, 14, 2, 1, pal[0]); };
+  if (bare && bare.has(ch)) { if (terrainAt(ch).indoor) floorG(); else base(); return; }
   switch (ch) {
     case '.': case ',': grass(); if (ch === ',') for (let k = 0; k < 5; k++) P(Math.floor(n(k + 60) * 14), Math.floor(n(k + 70) * 13) + 2, 1, 2, PAL.grass[2]); break;
     case 'R': base(); paintPath(g, F, x, y, PAL.road, isRoad); break;

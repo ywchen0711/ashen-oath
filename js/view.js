@@ -2,7 +2,7 @@
 // where it can strike, green for staves, a purple danger zone, the path arrow, fog, the soldiers (bobbing while
 // they wait, walking square to square, grey once they've acted), little HP bars and floating numbers.
 import { paintMap, spriteOf } from './tiles.js';
-import { aiSprite } from './aiart.js';
+import { aiSprite, aiMap } from './aiart.js';
 import { CLASSES } from './data/classes.js';
 import { STATUS_TAG } from './data/items.js';
 import { CAST } from './data/cast.js';
@@ -11,7 +11,8 @@ export class MapView {
   constructor(canvas) { this.cv = canvas; this.g = canvas.getContext('2d'); this.Z = 3; this.cam = { x: 0, y: 0 }; this.cursor = { x: 0, y: 0 }; this.over = {}; this.floats = []; this.path = null; this.shake = 0; this.resize(); addEventListener('resize', () => this.resize()); }
   resize() { const dpr = Math.min(2, devicePixelRatio || 1); this.cv.width = innerWidth * dpr; this.cv.height = innerHeight * dpr; this.cv.style.width = innerWidth + 'px'; this.cv.style.height = innerHeight + 'px'; this.dpr = dpr; this.Z = innerWidth < 700 ? 2 : innerWidth > 1700 && innerHeight > 1000 ? 4 : 3; this.TS = 16 * this.Z; }
   setBattle(B) { this.B = B; this.repaint(); this.cursor = { x: B.ch.deploy[0][0], y: B.ch.deploy[0][1] }; this.center(this.cursor.x, this.cursor.y, true); }
-  repaint() { this.img = paintMap(this.B.F); }
+  // the painted things on the map (aiart.js) when there are any, else the map drawn in code
+  repaint() { this.img = aiMap(this.B.F) || paintMap(this.B.F); }
   look(u) { u.look = u.look || CLASSES[u.cls].look; if (u.id && CAST[u.id] && !u.hair) u.hair = CAST[u.id].p.hc; return u; }
   // the camera: keep the cursor away from the edges
   // the camera: a map smaller than the screen sits in the middle; a bigger one scrolls
@@ -27,7 +28,8 @@ export class MapView {
     const sx = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 10 : 0; this.shake = Math.max(0, this.shake - dt * 2);
     g.fillStyle = '#101018'; g.fillRect(0, 0, innerWidth, innerHeight);
     g.save(); g.translate(Math.round(-this.cam.x * TS + sx), Math.round(-this.cam.y * TS));
-    g.drawImage(this.img, 0, 0, F.W * TS, F.H * TS);
+    if (this.img.smooth) g.imageSmoothingEnabled = true;
+    g.drawImage(this.img, 0, 0, F.W * TS, F.H * TS); g.imageSmoothingEnabled = false;
     // fog
     const fog = B.ch.fog ? (this.vision || new Set()) : null;
     if (fog) { g.fillStyle = 'rgba(10,12,30,0.62)'; for (let y = 0; y < F.H; y++) for (let x = 0; x < F.W; x++) if (!fog.has(y * F.W + x)) g.fillRect(x * TS, y * TS, TS, TS); }

@@ -1,0 +1,15 @@
+tree_5
+pine_2
+reeds_2
+ruin_1
+tent_0
+tomb_1
+tree_2
+tree_3
+tree_6
+pine_3
+pillar_0
+village_1
+peach_1
+peach_2
+peach_3

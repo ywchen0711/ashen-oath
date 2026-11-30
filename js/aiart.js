@@ -1,12 +1,13 @@
 // The AI-painted art (tools/ai_paint.py, packed by tools/ai_pack.py): a portrait per person, and a map sprite seen
 // from the front, the side and behind. The rank and file use the plain soldier of their class (g_<look>). Anyone
 // not painted, or the drawn style chosen in the options, falls back to the art drawn in code.
-import { AI, AI_BG, AI_FIGHT, AI_V } from './ai_art.js?v=2';
+import { AI, AI_BG, AI_FIGHT, AI_V, AI_PROPS } from './ai_art.js?v=3';
+import { paintMap } from './tiles.js';
 import { CAST } from './data/cast.js';
 import { CLASSES } from './data/classes.js';
 
 const PS = 256, CW = 80, CH = 90;
-let PORT = null, CHIBI = null, ON = true;
+let PORT = null, CHIBI = null, PROPS = null, ON = true;
 const BGI = new Map(), FIG = new Map();
 export const aiArt = {
   get on() { return ON && !!PORT; },
@@ -17,7 +18,7 @@ export const aiArt = {
     // the backdrops and battle figures come in behind (drawn art until each arrives)
     for (const k of AI_BG || []) get(`bg/${k}.webp`).then((i) => { if (i) BGI.set(k, i); });
     for (const k of AI_FIGHT || []) get(`fight/${k}.webp`).then((i) => { if (i) FIG.set(k, i); });
-    return Promise.all([get('portraits.webp'), get('chibi.png')]).then(([a, b]) => { PORT = a; CHIBI = b; });
+    return Promise.all([get('portraits.webp'), get('chibi.png'), AI_PROPS ? get('props.png') : null]).then(([a, b, c]) => { PORT = a; CHIBI = b; PROPS = c; });
   },
 };
 // whose painting a face is: named people by their portrait parameters, everyone else by the tag faces.js gives them
@@ -91,4 +92,35 @@ export function aiFighter(u, pose) {
   if (pose === 'hit') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,60,60,0.2)'; g.fillRect(-w, -h - 10, w * 2, h + 20); }
   c.hand = mounted ? [26, -130] : [24, -86]; c.mounted = mounted;
   FC.set(key, c); return c;
+}
+
+// the things standing on the battle map, painted (tools/ai_props.py): which painting each letter takes, how many
+// squares wide it is drawn and where on its square it stands. Forests are two or three trees.
+const SNOWY = (F, x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]].some(([a, b]) => 'Sz'.includes(F.tile(x + a, y + b)));
+const PROP = {
+  H: () => [['house', 1.35]], v: () => [['village', 1.4]], V: () => [['ruin', 1.35]], k: () => [['shopItem', 1.35]], a: () => [['shopArms', 1.35]],
+  F: () => [['fort', 1.6]], T: () => [['throne', 0.95]], e: () => [['altar', 0.95]], E: () => [['brazier', 0.9]], o: () => [['tent', 1.2]],
+  t: () => [['tomb', 0.75]], y: () => [['ruins', 1.1]], u: () => [['rubble', 0.95]], '=': () => [['barricade', 1.1]], B: () => [['ballista', 1.1]],
+  p: () => [['pillar', 0.7]], L: () => [['reeds', 0.95]], K: () => [['peach', 1.15]],
+  C: (F, x, y) => [[F.opened.has(y * F.W + x) ? 'chestOpen' : 'chest', 0.8]],
+  m: (F, x, y) => [[SNOWY(F, x, y) ? 'snowpeak' : 'mountain', 1.5]], M: () => [['snowpeak', 1.65]],
+  f: (F, x, y) => { const t = SNOWY(F, x, y) ? 'pine' : 'tree'; return [[t, 0.95, -0.24, -0.38], [t, 1.0, 0.26, -0.24], [t, 0.95, -0.02, 0.02]]; },
+};
+export function aiMap(F) {
+  if (!ON || !PROPS || !AI_PROPS) return null;
+  const has = (id) => AI_PROPS[id] && AI_PROPS[id].length, bare = new Set(Object.keys(PROP).filter((ch) => PROP[ch](F, 0, 0).every(([id]) => has(id))));
+  const T = 64, c = document.createElement('canvas'); c.width = F.W * T; c.height = F.H * T; c.smooth = true;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(paintMap(F, null, bare), 0, 0, c.width, c.height);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  for (let y = 0; y < F.H; y++) for (let x = 0; x < F.W; x++) {
+    const ch = F.tile(x, y); if (!bare.has(ch)) continue;
+    for (const [id, size, dx = 0, dy = 0] of PROP[ch](F, x, y)) {
+      const v = AI_PROPS[id], [sx, sy, sw, sh] = v[(x * 31 + y * 17 + Math.round(dx * 10) + 100) % v.length];
+      let w = size * T, h = w * sh / sw; if (h > 1.8 * T) { h = 1.8 * T; w = h * sw / sh; }
+      const bx = x * T + T / 2 + dx * T, by = y * T + T * 0.96 + dy * T;
+      g.fillStyle = ch === 'f' ? 'rgba(10,30,5,0.35)' : 'rgba(20,30,10,0.25)'; g.beginPath(); g.ellipse(bx, by - 2, w * (ch === 'f' ? 0.45 : 0.38), T * (ch === 'f' ? 0.16 : 0.09), 0, 0, 7); g.fill();
+      g.drawImage(PROPS, sx, sy, sw, sh, bx - w / 2, by - h, w, h);
+    }
+  }
+  return c;
 }
